@@ -88,7 +88,7 @@
     <!-- Navigation Tabs -->
     <nav class="tabs">
       <button class="tab active" data-tab="tab-agent">1. Agent Setup &amp; Guardrails</button>
-      <button class="tab" data-tab="tab-trade">2. Execution &amp; Fee Calculator</button>
+      <button class="tab" data-tab="tab-trade">2. Live Ink Swap &amp; Rebalance</button>
       <button class="tab" data-tab="tab-revenue">3. Protocol Revenue Vault</button>
       <button class="tab" data-tab="tab-contracts">4. Verified Mainnet Contracts &amp; MCP</button>
     </nav>
@@ -152,33 +152,61 @@
       </div>
     </section>
 
-    <!-- TAB 2: Live Fee Quote & Autonomous Rebalance -->
+    <!-- TAB 2: Live Multi-DEX Swap & Autonomous Rebalance -->
     <section class="tab-panel" id="tab-trade">
       <div class="two-col">
         <div class="card">
-          <h3>Live Fee &amp; Savings Calculator</h3>
+          <h3>Live Ink Mainnet Multi-DEX Swap</h3>
           <p class="muted">
-            Reads the tracked agent's active on-chain tier directly from AgentFlowFeeTierManager on Ink Mainnet.
+            Aggregates live Ink Mainnet liquidity across Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3 &amp; InkySwap with automatic tiered fee routing (0.08% → 0.02% vs MetaMask 0.875%).
           </p>
           <div class="form-grid">
             <div class="field">
-              <label>Action Type</label>
-              <select id="quoteAction" class="mono-input">
-                <option value="0">DeFi Swap (Tier 0: 0.08%)</option>
-                <option value="1">Yield Vault Deposit (Tier 0: 0.05%)</option>
-                <option value="2">Liquidity / Superchain Bridge (Tier 0: 0.05%)</option>
+              <label>Pay Token (Ink Mainnet)</label>
+              <select id="swapTokenIn" class="mono-input">
+                <option value="USDC" selected>USDC (Native Circle)</option>
+                <option value="USDC.e">USDC.e (Bridged)</option>
+                <option value="USDT0">USD₮0 (Tether Omnichain)</option>
+                <option value="USDG">USDG (Global Dollar)</option>
+                <option value="WETH">WETH (Wrapped Ether)</option>
+                <option value="kBTC">kBTC (Kraken Wrapped BTC)</option>
               </select>
             </div>
             <div class="field">
-              <label>Order Amount (USDC.e)</label>
-              <input id="quoteAmount" type="number" class="mono-input" value="1000" min="1" />
+              <label>Receive Token (Ink Mainnet)</label>
+              <select id="swapTokenOut" class="mono-input">
+                <option value="WETH" selected>WETH (Wrapped Ether)</option>
+                <option value="USDC">USDC (Native Circle)</option>
+                <option value="USDC.e">USDC.e (Bridged)</option>
+                <option value="USDT0">USD₮0 (Tether Omnichain)</option>
+                <option value="kBTC">kBTC (Kraken Wrapped BTC)</option>
+                <option value="USDG">USDG (Global Dollar)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Input Amount</label>
+              <input id="swapAmountIn" type="number" step="any" class="mono-input" value="100" min="0.0001" />
+            </div>
+            <div class="field">
+              <label>Max Slippage</label>
+              <select id="swapSlippage" class="mono-input">
+                <option value="25">0.25%</option>
+                <option value="50" selected>0.50% (Recommended)</option>
+                <option value="100">1.00%</option>
+                <option value="200">2.00%</option>
+              </select>
             </div>
           </div>
           <div class="quote-result" id="quoteResult">
-            <div><span>Effective Fee Rate:</span> <strong id="qRate">—</strong></div>
-            <div><span>Protocol Fee:</span> <strong id="qFee">—</strong></div>
-            <div><span>Net Amount:</span> <strong id="qNet">—</strong></div>
+            <div><span>Expected Output:</span> <strong id="qOut">Fetching live Ink quote...</strong></div>
+            <div><span>Effective Price:</span> <strong id="qRate">—</strong></div>
+            <div><span>Active Ink DEX Routes:</span> <strong id="qRoutes">—</strong></div>
+            <div><span>AgentFlow Tiered Fee:</span> <strong id="qFee">—</strong></div>
             <div class="savings-line"><span>Savings vs. MetaMask Swap (0.875%):</span> <strong id="qSavings">—</strong></div>
+          </div>
+          <div class="btn-row" style="margin-top: 0.85rem;">
+            <button class="btn btn-secondary" id="btnRefreshQuote">Refresh Live Quote</button>
+            <button class="btn btn-primary" id="btnExecuteSwap">Execute Live Swap on Ink</button>
           </div>
         </div>
 
@@ -262,17 +290,13 @@
 
       <div class="card" style="margin-top: 1.25rem;">
         <div class="card-head-inline">
-          <h3>AI Agent MCP Server Configuration (Claude / Cursor / Antigravity)</h3>
+          <h3>AI Agent Remote MCP Server (Zero-Setup Streamable HTTP)</h3>
           <button class="btn btn-secondary" id="btnCopyMcp">Copy JSON</button>
         </div>
         <pre class="code-block" id="mcpConfigBlock">{
   "mcpServers": {
     "agentflow-ink": {
-      "command": "node",
-      "args": ["path/to/agentflow/mcp-server/dist/index.js"],
-      "env": {
-        "AGENTFLOW_NETWORK": "inkMainnet"
-      }
+      "url": "https://agentflow-ink.vercel.app/api/mcp"
     }
   }
 }</pre>

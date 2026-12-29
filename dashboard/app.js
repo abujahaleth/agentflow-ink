@@ -271,24 +271,133 @@ async function refreshAll() {
   }
 }
 
+const MCP_API_URL =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "https://agentflow-ink.vercel.app/api/mcp"
+    : "/api/mcp";
+
+async function callMcpTool(toolName, args) {
+  const res = await fetch(MCP_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: Date.now(),
+      method: "tools/call",
+      params: { name: toolName, arguments: args },
+    }),
+  });
+  const json = await res.json();
+  if (json.error) throw new Error(json.error.message || "MCP quote failed");
+  const text = json.result?.content?.[0]?.text;
+  if (!text) throw new Error("Empty MCP response");
+  return JSON.parse(text);
+}
+
+let quoteTimer = null;
 async function updateQuote() {
+  const tokenIn = $("swapTokenIn")?.value;
+  const tokenOut = $("swapTokenOut")?.value;
+  const amountIn = ($("swapAmountIn")?.value || "").trim();
   const account = $("accountInput").value.trim();
-  if (!ethers.isAddress(account)) return;
-  const actionType = Number($("quoteAction").value);
-  const amountVal = Number($("quoteAmount").value || "0");
-  if (amountVal <= 0) return;
 
-  const tier = new ethers.Contract(C.AgentFlowFeeTierManager, ABIS.TIER, readProvider);
-  const bps = Number(await tier.getEffectiveFeeBps(account, actionType));
-  const fee = (amountVal * bps) / 10_000;
-  const net = amountVal - fee;
-  const mmFee = (amountVal * 87.5) / 10_000;
-  const saved = Math.max(0, mmFee - fee);
+  if (!tokenIn || !tokenOut || !amountIn || Number(amountIn) <= 0) return;
+  if (tokenIn === tokenOut) {
+    $("qOut").textContent = "Select two different tokens";
+    $("qRate").textContent = "—";
+    $("qRoutes").textContent = "—";
+    $("qFee").textContent = "—";
+    $("qSavings").textContent = "—";
+    return;
+  }
 
-  $("qRate").textContent = `${(bps / 100).toFixed(2)}% (${bps} bps)`;
-  $("qFee").textContent = `$${fee.toFixed(4)}`;
-  $("qNet").textContent = `$${net.toFixed(4)}`;
-  $("qSavings").textContent = `+$${saved.toFixed(2)} saved (10x+ cheaper)`;
+  $("qOut").textContent = "Fetching live Ink DEX quote...";
+  try {
+    const q = await callMcpTool("agentflow_quote_dex_swap", {
+      tokenIn,
+      tokenOut,
+      amountIn,
+      account: ethers.isAddress(account) ? account : undefined,
+    });
+    const outNum = Number(q.tokenOut.amount);
+    const outStr = outNum >= 1 ? outNum.toFixed(4) : outNum.toFixed(6);
+    $("qOut").textContent = `${outStr} ${q.tokenOut.symbol} (~$${q.tokenOut.usd.toFixed(2)})`;
+    $("qRate").textContent = q.effectiveRate;
+    $("qRoutes").textContent = (q.dexRoutes || []).join(" + ") || "Ink Aggregated";
+    $("qFee").textContent = `${q.agentflowFee.feePercent} ($${q.agentflowFee.feeUsd.toFixed(4)}) -> RevenueVault`;
+    $("qSavings").textContent = `+$${q.agentflowFee.savingsVsMetaMaskUsd.toFixed(2)} saved (10x+ cheaper)`;
+  } catch (err) {
+    $("qOut").textContent = `Quote error: ${err.message}`;
+    $("qRoutes").textContent = "—";
+  }
+}
+
+async function executeLiveSwap() {
+  try {
+    if (!walletSigner) await connectWallet();
+    if (!walletSigner) return;
+
+    const tokenIn = $("swapTokenIn").value;
+    const tokenOut = $("swapTokenOut").value;
+    const amountIn = $("swapAmountIn").value.trim();
+    const slippageBps = Number($("swapSlippage").value || "50");
+
+    if (tokenIn === tokenOut) throw new Error("Select two different tokens to swap.");
+    if (!amountIn || Number(amountIn) <= 0) throw new Error("Enter a valid positive amount.");
+
+    showBanner("Building optimal Ink Mainnet multi-DEX route via AgentFlow MCP...", "");
+    const built = await callMcpTool("agentflow_build_swap_tx", {
+      tokenIn,
+      tokenOut,
+      amountIn,
+      sender: walletAddress,
+      recipient: walletAddress,
+      slippageBps,
+    });
+
+    const router = built.transactions[1].to;
+    const amountRaw = BigInt(built.tokenIn.amountRaw);
+    const erc20 = new ethers.Contract(
+      built.tokenIn.address,
+      [
+        "function balanceOf(address) view returns (uint256)",
+        "function allowance(address,address) view returns (uint256)",
+        "function approve(address,uint256) returns (bool)",
+      ],
+      walletSigner
+    );
+
+    const bal = await erc20.balanceOf(walletAddress);
+    if (bal < amountRaw) {
+      throw new Error(`Insufficient ${built.tokenIn.symbol} balance on Ink Mainnet.`);
+    }
+
+    const allowance = await erc20.allowance(walletAddress, router);
+    if (allowance < amountRaw) {
+      showBanner(`Step 1/2: Awaiting MetaMask signature to approve ${amountIn} ${built.tokenIn.symbol}...`, "");
+      const appTx = await erc20.approve(router, amountRaw);
+      await appTx.wait(1);
+    }
+
+    showBanner(
+      `Step 2/2: Executing live swap (${amountIn} ${built.tokenIn.symbol} -> ${built.tokenOut.symbol}) via ${(built.dexRoutes || []).join(" + ")}...`,
+      ""
+    );
+    const swapTx = await walletSigner.sendTransaction({
+      to: router,
+      data: built.transactions[1].data,
+      value: 0n,
+    });
+    await swapTx.wait(1);
+
+    showBanner(
+      `Swap confirmed on Ink Mainnet! <a target="_blank" href="${INK_MAINNET.explorer}/tx/${swapTx.hash}">Blockscout Tx ↗</a>`,
+      "ok"
+    );
+    await refreshAll();
+  } catch (err) {
+    showBanner(`Swap error: ${err.shortMessage || err.message}`, "err");
+  }
 }
 
 async function createLiveAccount() {
@@ -496,8 +605,14 @@ $("btnSwitchInk").addEventListener("click", async () => {
   }
 });
 $("btnRefresh").addEventListener("click", refreshAll);
-$("quoteAction").addEventListener("change", updateQuote);
-$("quoteAmount").addEventListener("input", updateQuote);
+$("swapTokenIn").addEventListener("change", updateQuote);
+$("swapTokenOut").addEventListener("change", updateQuote);
+$("swapAmountIn").addEventListener("input", () => {
+  clearTimeout(quoteTimer);
+  quoteTimer = setTimeout(updateQuote, 350);
+});
+$("btnRefreshQuote").addEventListener("click", updateQuote);
+$("btnExecuteSwap").addEventListener("click", executeLiveSwap);
 $("btnCreateAccount").addEventListener("click", createLiveAccount);
 $("btnRebalance").addEventListener("click", runLiveRebalance);
 $("btnSweepExecutor").addEventListener("click", sweepExecutorFees);

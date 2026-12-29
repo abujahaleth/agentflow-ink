@@ -61,8 +61,8 @@ npm test
 npm run agent:demo
 ```
 
-### 2. AI Agent MCP Server — Live Remote HTTP & Local stdio (`mcp-server/`)
-Connect Claude Desktop, Cursor, Antigravity, or any MCP-compatible AI agent directly to Ink Mainnet (`57073`) with zero setup via our hosted Streamable HTTP endpoint:
+### 2. AI Agent MCP Server — Live Multi-DEX Routing (Remote HTTP & Local stdio)
+Connect Claude Desktop, Cursor, Antigravity, or any MCP-compatible AI agent directly to Ink Mainnet (`57073`) with zero setup via our hosted Streamable HTTP endpoint — including **live multi-DEX quotes and ready swap calldata** across **Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3, Curve & InkySwap** (`USDC`, `USDC.e`, `USD₮0`, `USDG`, `WETH`, `kBTC`):
 
 - **Remote MCP Endpoint (No Auth Required):** `https://agentflow-ink.vercel.app/api/mcp`
 - **AI Catalog Manifest:** `https://agentflow-ink.vercel.app/.well-known/ai-catalog.json`
@@ -77,11 +77,19 @@ Connect Claude Desktop, Cursor, Antigravity, or any MCP-compatible AI agent dire
 }
 ```
 
-Or run the full 10-tool local stdio server:
+Or run the full **12-tool** local stdio server:
 ```bash
 cd mcp-server
 npm install
 npm run build
+```
+
+### 3. Open-Source Autonomous Ink Mainnet DCA Bot (`examples/ink-dca-bot/`)
+Run a live multi-DEX price quote dry-run (`$0` gas) or schedule automated guarded DCA swaps on Ink Mainnet:
+```bash
+npm run bot:dca
+# Custom pair & live execution:
+node examples/ink-dca-bot/index.mjs --in USDC --out WETH --amount 100
 ```
 
 #### Try & Inspect on Glama

@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "clean": "hardhat clean",
     "agent:demo": "hardhat run scripts/agent-demo.ts",
+    "bot:dca": "node examples/ink-dca-bot/index.mjs",
     "dashboard": "node dashboard/server.js",
     "deploy:ink-sepolia": "hardhat run scripts/deploy.ts --network inkSepolia",
     "deploy:ink-mainnet": "hardhat run scripts/deploy.ts --network inkMainnet"
