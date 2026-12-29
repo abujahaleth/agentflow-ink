@@ -11,7 +11,16 @@ const INK_MAINNET = {
   explorer: "https://explorer.inkonchain.com",
   superchainBridge: "0x4200000000000000000000000000000000000028",
   inkPublicPaymaster: "0xFd1Ee688E0aC5905c28a0b99316E451beEc650d0",
-  usdc: "0xF1815bd50389c46847f0Bda824eC8da914045D14", // Bridged USDC.e on Ink Mainnet
+  usdc: "0xF1815bd50389c46847f0Bda824eC8da914045D14", // Bridged USDC.e (SpendingLimitHook default)
+  tokens: {
+    ETH: { symbol: "ETH", address: ethers.ZeroAddress, decimals: 18, isNative: true },
+    USDC: { symbol: "USDC", address: "0x2D270e6886d130D724215A266106e6832161EAEd", decimals: 6 },
+    "USDC.e": { symbol: "USDC.e", address: "0xF1815bd50389c46847f0Bda824eC8da914045D14", decimals: 6 },
+    USDT0: { symbol: "USD₮0", address: "0x0200C29006150606B650577BBE7B6248F58470c1", decimals: 6 },
+    USDG: { symbol: "USDG", address: "0xe343167631d89B6Ffc58B88d6b7fB0228795491D", decimals: 6 },
+    WETH: { symbol: "WETH", address: "0x4200000000000000000000000000000000000006", decimals: 18 },
+    kBTC: { symbol: "kBTC", address: "0x73E0C0d45E048D25Fc26Fa3159b0aA04BfA4Db98", decimals: 8 },
+  },
   contracts: {
     AgentFlowRevenueVault: "0xea81648C5f87eca9e038779fcdB7633bBDb9bbE8",
     AgentFlowFeeTierManager: "0xf45EE71D7d2E7C863CEC172C77c4531a0Da0D11C",
@@ -131,8 +140,32 @@ async function connectWallet() {
     walletAddress = await walletSigner.getAddress();
     $("btnConnectWallet").textContent = shortAddr(walletAddress);
     showBanner(`Wallet connected: <strong>${walletAddress}</strong> (Ink Mainnet)`, "ok");
+    await updatePayTokenBalance();
   } catch (err) {
     showBanner(`Wallet error: ${err.message}`, "err");
+  }
+}
+
+async function updatePayTokenBalance() {
+  const el = $("swapPayBal");
+  if (!el) return;
+  const owner = walletAddress || $("accountInput").value.trim();
+  if (!ethers.isAddress(owner)) {
+    el.textContent = "";
+    return;
+  }
+  const sym = $("swapTokenIn")?.value || "USDC";
+  const tok = INK_MAINNET.tokens[sym];
+  if (!tok) return;
+  try {
+    const raw = tok.isNative
+      ? await readProvider.getBalance(owner)
+      : await new ethers.Contract(tok.address, ABIS.ERC20, readProvider).balanceOf(owner);
+    const val = Number(ethers.formatUnits(raw, tok.decimals));
+    const fmt = tok.decimals >= 8 ? val.toFixed(5) : val.toFixed(2);
+    el.textContent = `Bal: ${fmt} ${tok.symbol}`;
+  } catch {
+    el.textContent = "";
   }
 }
 
@@ -147,6 +180,7 @@ async function refreshAll() {
 
   try {
     const token = new ethers.Contract(TOKEN_ADDR, ABIS.ERC20, readProvider);
+    const nativeUsdc = new ethers.Contract(INK_MAINNET.tokens.USDC.address, ABIS.ERC20, readProvider);
     const hook = new ethers.Contract(C.SpendingLimitHook, ABIS.HOOK, readProvider);
     const tier = new ethers.Contract(C.AgentFlowFeeTierManager, ABIS.TIER, readProvider);
     const vault = new ethers.Contract(C.AgentFlowRevenueVault, ABIS.VAULT, readProvider);
@@ -155,11 +189,12 @@ async function refreshAll() {
     const helper7702 = new ethers.Contract(C.EIP7702DelegationHelper, ABIS.EIP7702, readProvider);
     const acct = new ethers.Contract(account, ABIS.ACCOUNT, readProvider);
 
-    const [blockNum, feeData, ethBal, usdcBal, remLimit, limitState, wlOn, vol, acctTier] =
+    const [blockNum, feeData, ethBal, nativeUsdcBal, usdceBal, remLimit, limitState, wlOn, vol, acctTier] =
       await Promise.all([
         readProvider.getBlockNumber(),
         readProvider.getFeeData(),
         readProvider.getBalance(account),
+        nativeUsdc.balanceOf(account).catch(() => 0n),
         token.balanceOf(account).catch(() => 0n),
         hook.getRemainingAllowance(account, TOKEN_ADDR),
         hook.getTokenLimit(account, TOKEN_ADDR),
@@ -168,11 +203,20 @@ async function refreshAll() {
         tier.getAccountTier(account),
       ]);
 
-    const [allTiers, vPending, vDist, liqFee, pmUsdcFee, pmEthFee, splits, d7702, code] =
+    const revAssets = ["USDC", "USDC.e", "USDT0", "WETH", "ETH"];
+    const [allTiers, revData, liqFee, pmUsdcFee, pmEthFee, splits, d7702, code] =
       await Promise.all([
         tier.getTiers(),
-        vault.pendingBalance(TOKEN_ADDR),
-        vault.totalDistributedByToken(TOKEN_ADDR),
+        Promise.all(
+          revAssets.map(async (sym) => {
+            const t = INK_MAINNET.tokens[sym];
+            const [pend, dist] = await Promise.all([
+              vault.pendingBalance(t.address).catch(() => 0n),
+              vault.totalDistributedByToken(t.address).catch(() => 0n),
+            ]);
+            return { sym, decimals: t.decimals, pending: pend, distributed: dist };
+          })
+        ),
         liq.accumulatedFees(TOKEN_ADDR),
         pm.accumulatedFees(TOKEN_ADDR),
         pm.accumulatedFees(ethers.ZeroAddress),
@@ -184,8 +228,10 @@ async function refreshAll() {
     const gwei = feeData.gasPrice ? Number(ethers.formatUnits(feeData.gasPrice, "gwei")).toFixed(4) : "—";
     $("liveBlockText").textContent = `Block #${blockNum.toLocaleString("en-US")} · ${gwei} gwei`;
 
-    $("kpiBalance").textContent = `${Number(ethers.formatUnits(usdcBal, 6)).toLocaleString("en-US")} USDC.e`;
-    $("kpiEthBalance").textContent = `ETH: ${Number(ethers.formatEther(ethBal)).toFixed(5)} ETH`;
+    const totalUsdStable =
+      Number(ethers.formatUnits(nativeUsdcBal, 6)) + Number(ethers.formatUnits(usdceBal, 6));
+    $("kpiBalance").textContent = `${totalUsdStable.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDC`;
+    $("kpiEthBalance").textContent = `ETH: ${Number(ethers.formatEther(ethBal)).toFixed(5)} · USDC.e: ${Number(ethers.formatUnits(usdceBal, 6)).toFixed(2)}`;
 
     if (limitState.enabled) {
       const lim = Number(ethers.formatUnits(limitState.limit, 6));
@@ -204,9 +250,24 @@ async function refreshAll() {
     $("kpiTier").textContent = TIER_NAMES[tIdx] || `Tier ${tIdx}`;
     $("kpiTierMeta").textContent = `Volume: $${Number(ethers.formatUnits(vol, 6)).toLocaleString("en-US")} · Swap ${(Number(acctTier.tier.swapFeeBps) / 100).toFixed(2)}% · Liq ${(Number(acctTier.tier.liquidityFeeBps) / 100).toFixed(2)}%`;
 
-    const totalRev = Number(ethers.formatUnits(vDist + vPending + liqFee, 6));
-    $("kpiRevenue").textContent = `${totalRev.toFixed(4)} USDC.e`;
-    $("kpiPendingRevenue").textContent = `Pending in Vault: ${Number(ethers.formatUnits(vPending, 6)).toFixed(4)} USDC.e`;
+    const stableRows = revData.filter((r) => ["USDC", "USDC.e", "USDT0"].includes(r.sym));
+    const stablePendingUsd = stableRows.reduce(
+      (sum, r) => sum + Number(ethers.formatUnits(r.pending, r.decimals)),
+      0
+    );
+    const stableTotalUsd =
+      stableRows.reduce(
+        (sum, r) => sum + Number(ethers.formatUnits(r.pending + r.distributed, r.decimals)),
+        0
+      ) + Number(ethers.formatUnits(liqFee, 6));
+    const ethRow = revData.find((r) => r.sym === "ETH");
+    const wethRow = revData.find((r) => r.sym === "WETH");
+    const ethTotalPend =
+      Number(ethers.formatEther(ethRow?.pending || 0n)) +
+      Number(ethers.formatEther(wethRow?.pending || 0n));
+
+    $("kpiRevenue").textContent = `$${stableTotalUsd.toFixed(4)} USD`;
+    $("kpiPendingRevenue").textContent = `Pending: $${stablePendingUsd.toFixed(4)} · ${ethTotalPend.toFixed(5)} ETH/WETH`;
 
     if (code.length > 2) {
       const checks = await Promise.all([
@@ -241,10 +302,20 @@ async function refreshAll() {
       })
       .join("");
 
-    $("revVaultPending").textContent = `${ethers.formatUnits(vPending, 6)} USDC.e`;
+    $("revTokensTableBody").innerHTML = revData
+      .map((r) => {
+        const dp = r.decimals >= 8 ? 6 : 4;
+        const pFmt = Number(ethers.formatUnits(r.pending, r.decimals)).toFixed(dp);
+        const dFmt = Number(ethers.formatUnits(r.distributed, r.decimals)).toFixed(dp);
+        return `<tr>
+          <td><strong>${r.sym}</strong></td>
+          <td class="mono">${pFmt}</td>
+          <td class="mono">${dFmt}</td>
+        </tr>`;
+      })
+      .join("");
     $("revLiqPending").textContent = `${ethers.formatUnits(liqFee, 6)} USDC.e`;
     $("revPmPending").textContent = `${ethers.formatUnits(pmUsdcFee, 6)} USDC.e / ${ethers.formatEther(pmEthFee)} ETH`;
-    $("revLifetimeDist").textContent = `${ethers.formatUnits(vDist, 6)} USDC.e`;
 
     const segClasses = ["seg-treasury", "seg-gas", "seg-ops"];
     $("splitBar").innerHTML = splits
@@ -265,7 +336,7 @@ async function refreshAll() {
       )
       .join("");
 
-    await updateQuote();
+    await Promise.all([updateQuote(), updatePayTokenBalance()]);
   } catch (err) {
     showBanner(`RPC read error: ${err.message}`, "err");
   }
@@ -355,38 +426,53 @@ async function executeLiveSwap() {
       slippageBps,
     });
 
-    const router = built.transactions[1].to;
+    const swapStep = built.transactions.find((t) => t.action === "swap");
+    const router = swapStep.to;
     const amountRaw = BigInt(built.tokenIn.amountRaw);
-    const erc20 = new ethers.Contract(
-      built.tokenIn.address,
-      [
-        "function balanceOf(address) view returns (uint256)",
-        "function allowance(address,address) view returns (uint256)",
-        "function approve(address,uint256) returns (bool)",
-      ],
-      walletSigner
-    );
+    const txValue = BigInt(swapStep.value || "0");
 
-    const bal = await erc20.balanceOf(walletAddress);
-    if (bal < amountRaw) {
-      throw new Error(`Insufficient ${built.tokenIn.symbol} balance on Ink Mainnet.`);
+    if (built.tokenIn.isNative) {
+      const ethBal = await readProvider.getBalance(walletAddress);
+      if (ethBal < amountRaw) {
+        throw new Error(`Insufficient Native ETH balance on Ink Mainnet.`);
+      }
+      showBanner(
+        `1-Click Native ETH Swap: Awaiting MetaMask signature (${amountIn} ETH -> ${built.tokenOut.symbol}) via ${(built.dexRoutes || []).join(" + ")}...`,
+        ""
+      );
+    } else {
+      const erc20 = new ethers.Contract(
+        built.tokenIn.address,
+        [
+          "function balanceOf(address) view returns (uint256)",
+          "function allowance(address,address) view returns (uint256)",
+          "function approve(address,uint256) returns (bool)",
+        ],
+        walletSigner
+      );
+
+      const bal = await erc20.balanceOf(walletAddress);
+      if (bal < amountRaw) {
+        throw new Error(`Insufficient ${built.tokenIn.symbol} balance on Ink Mainnet.`);
+      }
+
+      const allowance = await erc20.allowance(walletAddress, router);
+      if (allowance < amountRaw) {
+        showBanner(`Step 1/2: Awaiting MetaMask signature to approve ${amountIn} ${built.tokenIn.symbol}...`, "");
+        const appTx = await erc20.approve(router, amountRaw);
+        await appTx.wait(1);
+      }
+
+      showBanner(
+        `Step 2/2: Executing live swap (${amountIn} ${built.tokenIn.symbol} -> ${built.tokenOut.symbol}) via ${(built.dexRoutes || []).join(" + ")}...`,
+        ""
+      );
     }
 
-    const allowance = await erc20.allowance(walletAddress, router);
-    if (allowance < amountRaw) {
-      showBanner(`Step 1/2: Awaiting MetaMask signature to approve ${amountIn} ${built.tokenIn.symbol}...`, "");
-      const appTx = await erc20.approve(router, amountRaw);
-      await appTx.wait(1);
-    }
-
-    showBanner(
-      `Step 2/2: Executing live swap (${amountIn} ${built.tokenIn.symbol} -> ${built.tokenOut.symbol}) via ${(built.dexRoutes || []).join(" + ")}...`,
-      ""
-    );
     const swapTx = await walletSigner.sendTransaction({
       to: router,
-      data: built.transactions[1].data,
-      value: 0n,
+      data: swapStep.data,
+      value: txValue,
     });
     await swapTx.wait(1);
 
@@ -560,12 +646,14 @@ async function distributeRevenue() {
   try {
     if (!walletSigner) await connectWallet();
     if (!walletSigner) return;
+    const sym = $("distributeTokenSelect")?.value || "USDC";
+    const tok = INK_MAINNET.tokens[sym] || INK_MAINNET.tokens.USDC;
     const vault = new ethers.Contract(C.AgentFlowRevenueVault, ABIS.VAULT, walletSigner);
-    showBanner("Awaiting wallet signature — distributing RevenueVault to Protocol Treasury...", "");
-    const tx = await vault.distribute(TOKEN_ADDR, { gasLimit: 250_000 });
+    showBanner(`Awaiting wallet signature — distributing ${tok.symbol} from RevenueVault to Protocol Treasury...`, "");
+    const tx = await vault.distribute(tok.address, { gasLimit: 250_000 });
     await tx.wait(1);
     showBanner(
-      `Revenue distributed to Treasury! <a target="_blank" href="${INK_MAINNET.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
+      `${tok.symbol} revenue distributed to Treasury! <a target="_blank" href="${INK_MAINNET.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
       "ok"
     );
     await refreshAll();
@@ -605,11 +693,47 @@ $("btnSwitchInk").addEventListener("click", async () => {
   }
 });
 $("btnRefresh").addEventListener("click", refreshAll);
-$("swapTokenIn").addEventListener("change", updateQuote);
+$("btnUseMyWallet").addEventListener("click", async () => {
+  if (!walletAddress) await connectWallet();
+  if (walletAddress) {
+    $("accountInput").value = walletAddress;
+    await refreshAll();
+  }
+});
+$("swapTokenIn").addEventListener("change", () => {
+  updatePayTokenBalance();
+  updateQuote();
+});
 $("swapTokenOut").addEventListener("change", updateQuote);
 $("swapAmountIn").addEventListener("input", () => {
   clearTimeout(quoteTimer);
   quoteTimer = setTimeout(updateQuote, 350);
+});
+$("btnSwapFlip").addEventListener("click", () => {
+  const a = $("swapTokenIn").value;
+  const b = $("swapTokenOut").value;
+  $("swapTokenIn").value = b;
+  $("swapTokenOut").value = a;
+  updatePayTokenBalance();
+  updateQuote();
+});
+$("btnSwapMax").addEventListener("click", async () => {
+  const owner = walletAddress || $("accountInput").value.trim();
+  if (!ethers.isAddress(owner)) return;
+  const sym = $("swapTokenIn").value;
+  const tok = INK_MAINNET.tokens[sym];
+  if (!tok) return;
+  try {
+    const raw = tok.isNative
+      ? await readProvider.getBalance(owner)
+      : await new ethers.Contract(tok.address, ABIS.ERC20, readProvider).balanceOf(owner);
+    const gasReserve = tok.isNative ? ethers.parseEther("0.0005") : 0n;
+    const usable = raw > gasReserve ? raw - gasReserve : 0n;
+    $("swapAmountIn").value = Number(ethers.formatUnits(usable, tok.decimals)).toFixed(
+      tok.decimals >= 8 ? 6 : 4
+    );
+    updateQuote();
+  } catch {}
 });
 $("btnRefreshQuote").addEventListener("click", updateQuote);
 $("btnExecuteSwap").addEventListener("click", executeLiveSwap);

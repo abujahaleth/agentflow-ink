@@ -19,14 +19,19 @@ const DEFAULT_TOKEN =
 const DEFAULT_PAYMASTER = manifest.canonicalInkPaymaster;
 
 const server = new Server(
-  { name: "agentflow-ink-mcp", version: "1.1.0" },
+  { name: "agentflow-ink-mcp", version: "1.2.0" },
   { capabilities: { tools: {} } }
 );
 
 const KYBER_INK_API = "https://aggregator-api.kyberswap.com/ink/api/v1";
 const KYBER_META_ROUTER_V2 = "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5";
+const NATIVE_ETH_SENTINEL = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
 
-const INK_MAINNET_TOKENS: Record<string, { symbol: string; address: string; decimals: number }> = {
+const INK_MAINNET_TOKENS: Record<
+  string,
+  { symbol: string; address: string; decimals: number; isNative?: boolean }
+> = {
+  ETH: { symbol: "ETH", address: NATIVE_ETH_SENTINEL, decimals: 18, isNative: true },
   USDC: { symbol: "USDC", address: "0x2D270e6886d130D724215A266106e6832161EAEd", decimals: 6 },
   "USDC.E": { symbol: "USDC.e", address: "0xF1815bd50389c46847f0Bda824eC8da914045D14", decimals: 6 },
   USDC_E: { symbol: "USDC.e", address: "0xF1815bd50389c46847f0Bda824eC8da914045D14", decimals: 6 },
@@ -34,16 +39,18 @@ const INK_MAINNET_TOKENS: Record<string, { symbol: string; address: string; deci
   USDT: { symbol: "USD₮0", address: "0x0200C29006150606B650577BBE7B6248F58470c1", decimals: 6 },
   USDG: { symbol: "USDG", address: "0xe343167631d89B6Ffc58B88d6b7fB0228795491D", decimals: 6 },
   WETH: { symbol: "WETH", address: "0x4200000000000000000000000000000000000006", decimals: 18 },
-  ETH: { symbol: "WETH", address: "0x4200000000000000000000000000000000000006", decimals: 18 },
   KBTC: { symbol: "kBTC", address: "0x73E0C0d45E048D25Fc26Fa3159b0aA04BfA4Db98", decimals: 8 },
   BTC: { symbol: "kBTC", address: "0x73E0C0d45E048D25Fc26Fa3159b0aA04BfA4Db98", decimals: 8 },
 };
 
-async function resolveInkToken(input: string): Promise<{ symbol: string; address: string; decimals: number }> {
+async function resolveInkToken(
+  input: string
+): Promise<{ symbol: string; address: string; decimals: number; isNative?: boolean }> {
   const key = String(input || "").trim().toUpperCase();
   if (INK_MAINNET_TOKENS[key]) return INK_MAINNET_TOKENS[key];
   if (ethers.isAddress(input)) {
     const addr = ethers.getAddress(input);
+    if (addr.toLowerCase() === NATIVE_ETH_SENTINEL.toLowerCase()) return INK_MAINNET_TOKENS.ETH;
     const known = Object.values(INK_MAINNET_TOKENS).find(
       (t) => t.address.toLowerCase() === addr.toLowerCase()
     );
@@ -53,10 +60,10 @@ async function resolveInkToken(input: string): Promise<{ symbol: string; address
       erc.symbol().catch(() => addr.slice(0, 6)),
       erc.decimals().catch(() => 18),
     ]);
-    return { symbol, address: addr, decimals: Number(decimals) };
+    return { symbol, address: addr, decimals: Number(decimals), isNative: false };
   }
   throw new Error(
-    `Unknown token '${input}'. Supported Ink symbols: USDC, USDC.e, USDT0, USDG, WETH, kBTC — or pass any 0x ERC-20 address.`
+    `Unknown token '${input}'. Supported Ink symbols: ETH, USDC, USDC.e, USDT0, USDG, WETH, kBTC — or pass any 0x ERC-20 address.`
   );
 }
 
@@ -251,6 +258,12 @@ const TOOLS = [
       },
       required: ["account", "recipient", "amount", "destinationChainId"],
     },
+  },
+  {
+    name: "agentflow_get_ink_prices",
+    description:
+      "Fetches live executable Ink Mainnet (57073) token prices in USD (ETH, kBTC, USDC, USDC.e, USDT0, USDG) directly from live multi-DEX liquidity.",
+    inputSchema: { type: "object", properties: {} },
   },
   {
     name: "agentflow_quote_dex_swap",
@@ -783,6 +796,35 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       });
     }
 
+    if (name === "agentflow_get_ink_prices") {
+      const queries = [
+        { key: "ETH", inAddr: INK_MAINNET_TOKENS.WETH.address, outAddr: INK_MAINNET_TOKENS.USDC.address, amtIn: "1000000000000000000", decOut: 6 },
+        { key: "kBTC", inAddr: INK_MAINNET_TOKENS.KBTC.address, outAddr: INK_MAINNET_TOKENS.USDC.address, amtIn: "10000000", decOut: 6, mult: 10 },
+        { key: "USDT0", inAddr: INK_MAINNET_TOKENS.USDT0.address, outAddr: INK_MAINNET_TOKENS.USDC.address, amtIn: "1000000000", decOut: 6, div: 1000 },
+        { key: "USDC.e", inAddr: INK_MAINNET_TOKENS["USDC.E"].address, outAddr: INK_MAINNET_TOKENS.USDC.address, amtIn: "1000000000", decOut: 6, div: 1000 },
+        { key: "USDG", inAddr: INK_MAINNET_TOKENS.USDG.address, outAddr: INK_MAINNET_TOKENS.USDC.address, amtIn: "1000000000", decOut: 6, div: 1000 },
+      ];
+      const rows = await Promise.all(
+        queries.map(async (q) => {
+          try {
+            const r = await fetch(
+              `${KYBER_INK_API}/routes?tokenIn=${q.inAddr}&tokenOut=${q.outAddr}&amountIn=${q.amtIn}`,
+              { headers: { "x-client-id": "agentflow-ink" } }
+            );
+            const j: any = await r.json();
+            const out = Number(j?.data?.routeSummary?.amountOut || 0) / 10 ** q.decOut;
+            const price = q.mult ? out * q.mult : q.div ? out / q.div : out;
+            return [q.key, { priceUsdc: Number(price.toFixed(q.key === "ETH" || q.key === "kBTC" ? 2 : 4)) }];
+          } catch {
+            return [q.key, { priceUsdc: null }];
+          }
+        })
+      );
+      const prices: Record<string, any> = Object.fromEntries(rows);
+      prices.USDC = { priceUsdc: 1.0 };
+      return okJson({ network: "inkMainnet", chainId: 57073, timestamp: new Date().toISOString(), prices });
+    }
+
     if (name === "agentflow_quote_dex_swap") {
       const tIn = await resolveInkToken(String(args.tokenIn));
       const tOut = await resolveInkToken(String(args.tokenOut));
@@ -866,11 +908,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       const router = buildJson.data.routerAddress || routeData.routerAddress || KYBER_META_ROUTER_V2;
+      const txValue = tIn.isNative ? BigInt(buildJson.data.transactionValue || amountInRaw.toString()) : 0n;
       const ercIface = new ethers.Interface([
         "function approve(address spender, uint256 amount) returns (bool)",
         "function allowance(address owner, address spender) view returns (uint256)",
       ]);
-      const approveData = ercIface.encodeFunctionData("approve", [router, amountInRaw]);
       const expectedOutFmt = ethers.formatUnits(
         BigInt(buildJson.data.amountOut || routeData.routeSummary.amountOut),
         tOut.decimals
@@ -878,10 +920,23 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const dexRoutes = [...new Set((routeData.routeSummary.route || []).flat().map((h: any) => h.exchange))];
 
       if (dryRun) {
+        const transactions = tIn.isNative
+          ? [{ step: 1, action: "swap", to: router, value: txValue.toString(), data: buildJson.data.data }]
+          : [
+              {
+                step: 1,
+                action: "approve",
+                to: tIn.address,
+                value: "0",
+                data: ercIface.encodeFunctionData("approve", [router, amountInRaw]),
+              },
+              { step: 2, action: "swap", to: router, value: "0", data: buildJson.data.data },
+            ];
         return okJson({
           mode: "DRY_RUN",
           network: "inkMainnet",
           chainId: 57073,
+          requiresApproval: !tIn.isNative,
           sender: senderAddr,
           recipient: recipientAddr,
           slippageBps,
@@ -890,34 +945,33 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           dexRoutes,
           feeBps,
           revenueVault: C.AgentFlowRevenueVault,
-          transactions: [
-            { step: 1, action: "approve", to: tIn.address, value: "0", data: approveData },
-            { step: 2, action: "swap", to: router, value: "0", data: buildJson.data.data },
-          ],
+          transactions,
         });
       }
 
       const w = requireSigner();
-      const ercContract = new ethers.Contract(
-        tIn.address,
-        [
-          "function approve(address spender, uint256 amount) returns (bool)",
-          "function allowance(address owner, address spender) view returns (uint256)",
-        ],
-        w
-      );
-      const currentAllowance: bigint = await ercContract.allowance(w.address, router);
       let approveTxHash: string | null = null;
-      if (currentAllowance < amountInRaw) {
-        const appTx = await ercContract.approve(router, amountInRaw);
-        await appTx.wait(1);
-        approveTxHash = appTx.hash;
+      if (!tIn.isNative) {
+        const ercContract = new ethers.Contract(
+          tIn.address,
+          [
+            "function approve(address spender, uint256 amount) returns (bool)",
+            "function allowance(address owner, address spender) view returns (uint256)",
+          ],
+          w
+        );
+        const currentAllowance: bigint = await ercContract.allowance(w.address, router);
+        if (currentAllowance < amountInRaw) {
+          const appTx = await ercContract.approve(router, amountInRaw);
+          await appTx.wait(1);
+          approveTxHash = appTx.hash;
+        }
       }
 
       const swapTx = await w.sendTransaction({
         to: router,
         data: buildJson.data.data,
-        value: 0n,
+        value: txValue,
       });
       const receipt = await swapTx.wait(1);
 

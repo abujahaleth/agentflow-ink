@@ -112,38 +112,50 @@ async function main() {
     slippageBps,
   });
 
-  const router = built.transactions[1].to;
-  const erc20 = new ethers.Contract(
-    built.tokenIn.address,
-    [
-      "function balanceOf(address) view returns (uint256)",
-      "function allowance(address,address) view returns (uint256)",
-      "function approve(address,uint256) returns (bool)",
-    ],
-    wallet
-  );
-
+  const swapStep = built.transactions.find((t) => t.action === "swap");
+  const router = swapStep.to;
   const amountRaw = BigInt(built.tokenIn.amountRaw);
-  const balance = await erc20.balanceOf(wallet.address);
-  if (balance < amountRaw) {
-    throw new Error(
-      `Insufficient ${built.tokenIn.symbol} balance. Need ${amountIn}, have ${ethers.formatUnits(balance, quote.tokenIn.decimals)}`
-    );
-  }
+  const txValue = BigInt(swapStep.value || "0");
 
-  const allowance = await erc20.allowance(wallet.address, router);
-  if (allowance < amountRaw) {
-    console.log(`Approving ${amountIn} ${built.tokenIn.symbol} to ${router}...`);
-    const approveTx = await erc20.approve(router, amountRaw);
-    await approveTx.wait(1);
-    console.log(`  Approve Tx: ${EXPLORER}/tx/${approveTx.hash}`);
+  if (built.tokenIn.isNative) {
+    const ethBal = await provider.getBalance(wallet.address);
+    if (ethBal < amountRaw) {
+      throw new Error(
+        `Insufficient Native ETH balance. Need ${amountIn} ETH, have ${ethers.formatEther(ethBal)} ETH`
+      );
+    }
+  } else {
+    const erc20 = new ethers.Contract(
+      built.tokenIn.address,
+      [
+        "function balanceOf(address) view returns (uint256)",
+        "function allowance(address,address) view returns (uint256)",
+        "function approve(address,uint256) returns (bool)",
+      ],
+      wallet
+    );
+
+    const balance = await erc20.balanceOf(wallet.address);
+    if (balance < amountRaw) {
+      throw new Error(
+        `Insufficient ${built.tokenIn.symbol} balance. Need ${amountIn}, have ${ethers.formatUnits(balance, quote.tokenIn.decimals)}`
+      );
+    }
+
+    const allowance = await erc20.allowance(wallet.address, router);
+    if (allowance < amountRaw) {
+      console.log(`Approving ${amountIn} ${built.tokenIn.symbol} to ${router}...`);
+      const approveTx = await erc20.approve(router, amountRaw);
+      await approveTx.wait(1);
+      console.log(`  Approve Tx: ${EXPLORER}/tx/${approveTx.hash}`);
+    }
   }
 
   console.log(`Executing live swap on Ink Mainnet via [${built.dexRoutes.join(" + ")}]...`);
   const swapTx = await wallet.sendTransaction({
     to: router,
-    data: built.transactions[1].data,
-    value: 0n,
+    data: swapStep.data,
+    value: txValue,
   });
   const receipt = await swapTx.wait(1);
 

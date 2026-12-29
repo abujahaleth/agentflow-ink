@@ -1,11 +1,12 @@
 // Zero-dependency MCP Streamable-HTTP (JSON-RPC 2.0) Remote Server on Vercel for AgentFlow Ink Mainnet (57073)
 // Includes live Ink Mainnet multi-DEX aggregation (Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3)
-// with automatic volume-tiered fee routing to AgentFlowRevenueVault.
+// with Native ETH + ERC-20 support, live market prices, and automatic tiered fee routing to AgentFlowRevenueVault.
 
 const INK_RPC = "https://rpc-gel.inkonchain.com";
 const INK_RPC_FALLBACK = "https://rpc-qnd.inkonchain.com";
 const KYBER_INK_API = "https://aggregator-api.kyberswap.com/ink/api/v1";
 const KYBER_META_ROUTER_V2 = "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5";
+const NATIVE_ETH_SENTINEL = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
 
 const CONTRACTS = {
   AgentFlowRevenueVault: "0xea81648C5f87eca9e038779fcdB7633bBDb9bbE8",
@@ -25,6 +26,7 @@ const CONTRACTS = {
   InkPublicPaymaster: "0xFd1Ee688E0aC5905c28a0b99316E451beEc650d0",
   SuperchainTokenBridge: "0x4200000000000000000000000000000000000028",
   KyberMetaRouterV2: KYBER_META_ROUTER_V2,
+  ETH: NATIVE_ETH_SENTINEL,
   USDC: "0x2D270e6886d130D724215A266106e6832161EAEd",
   USDC_E: "0xF1815bd50389c46847f0Bda824eC8da914045D14",
   USDT0: "0x0200C29006150606B650577BBE7B6248F58470c1",
@@ -34,16 +36,16 @@ const CONTRACTS = {
 };
 
 const INK_TOKENS = {
-  USDC: { symbol: "USDC", address: CONTRACTS.USDC, decimals: 6, name: "USD Coin (Native)" },
-  "USDC.E": { symbol: "USDC.e", address: CONTRACTS.USDC_E, decimals: 6, name: "Bridged USDC.e" },
-  USDC_E: { symbol: "USDC.e", address: CONTRACTS.USDC_E, decimals: 6, name: "Bridged USDC.e" },
-  USDT0: { symbol: "USD₮0", address: CONTRACTS.USDT0, decimals: 6, name: "Tether USD₮0" },
-  USDT: { symbol: "USD₮0", address: CONTRACTS.USDT0, decimals: 6, name: "Tether USD₮0" },
-  USDG: { symbol: "USDG", address: CONTRACTS.USDG, decimals: 6, name: "Global Dollar (USDG)" },
-  WETH: { symbol: "WETH", address: CONTRACTS.WETH, decimals: 18, name: "Wrapped Ether" },
-  ETH: { symbol: "WETH", address: CONTRACTS.WETH, decimals: 18, name: "Wrapped Ether" },
-  KBTC: { symbol: "kBTC", address: CONTRACTS.KBTC, decimals: 8, name: "Kraken Wrapped BTC" },
-  BTC: { symbol: "kBTC", address: CONTRACTS.KBTC, decimals: 8, name: "Kraken Wrapped BTC" },
+  ETH: { symbol: "ETH", address: NATIVE_ETH_SENTINEL, decimals: 18, name: "Ether (Native)", isNative: true },
+  USDC: { symbol: "USDC", address: CONTRACTS.USDC, decimals: 6, name: "USD Coin (Native)", isNative: false },
+  "USDC.E": { symbol: "USDC.e", address: CONTRACTS.USDC_E, decimals: 6, name: "Bridged USDC.e", isNative: false },
+  USDC_E: { symbol: "USDC.e", address: CONTRACTS.USDC_E, decimals: 6, name: "Bridged USDC.e", isNative: false },
+  USDT0: { symbol: "USD₮0", address: CONTRACTS.USDT0, decimals: 6, name: "Tether USD₮0", isNative: false },
+  USDT: { symbol: "USD₮0", address: CONTRACTS.USDT0, decimals: 6, name: "Tether USD₮0", isNative: false },
+  USDG: { symbol: "USDG", address: CONTRACTS.USDG, decimals: 6, name: "Global Dollar (USDG)", isNative: false },
+  WETH: { symbol: "WETH", address: CONTRACTS.WETH, decimals: 18, name: "Wrapped Ether", isNative: false },
+  KBTC: { symbol: "kBTC", address: CONTRACTS.KBTC, decimals: 8, name: "Kraken Wrapped BTC", isNative: false },
+  BTC: { symbol: "kBTC", address: CONTRACTS.KBTC, decimals: 8, name: "Kraken Wrapped BTC", isNative: false },
 };
 
 async function rpc(method, params = []) {
@@ -107,18 +109,18 @@ async function resolveToken(input) {
   if (INK_TOKENS[key]) return INK_TOKENS[key];
   if (isAddr(input.trim())) {
     const addr = input.trim();
+    if (addr.toLowerCase() === NATIVE_ETH_SENTINEL.toLowerCase()) return INK_TOKENS.ETH;
     const known = Object.values(INK_TOKENS).find((t) => t.address.toLowerCase() === addr.toLowerCase());
     if (known) return known;
-    // Query on-chain decimals() = 0x313ce567
     let decimals = 18;
     try {
       const decHex = await ethCall(addr, "0x313ce567");
       if (decHex && decHex.length >= 66) decimals = Number(hexToBigInt(decHex));
     } catch {}
-    return { symbol: addr.slice(0, 6) + "..." + addr.slice(-4), address: addr, decimals, name: addr };
+    return { symbol: addr.slice(0, 6) + "..." + addr.slice(-4), address: addr, decimals, name: addr, isNative: false };
   }
   throw new Error(
-    `Unknown token '${input}'. Supported symbols: USDC, USDC.e, USDT0, USDG, WETH, kBTC — or pass any 0x ERC-20 address on Ink Mainnet.`
+    `Unknown token '${input}'. Supported symbols: ETH, USDC, USDC.e, USDT0, USDG, WETH, kBTC — or pass any 0x ERC-20 address on Ink Mainnet.`
   );
 }
 
@@ -158,27 +160,33 @@ const TOOLS = [
   {
     name: "agentflow_get_network_status",
     description:
-      "Returns live Ink Mainnet (57073) block number, gas price, supported Ink tokens (USDC, USDC.e, USDT0, USDG, WETH, kBTC), volume fee tiers (0.08% -> 0.02%), and all 13 verified AgentFlow contract addresses.",
+      "Returns live Ink Mainnet (57073) block number, gas price, supported Ink tokens (ETH, USDC, USDC.e, USDT0, USDG, WETH, kBTC), volume fee tiers (0.08% -> 0.02%), and all 13 verified AgentFlow contract addresses.",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "agentflow_get_ink_prices",
+    description:
+      "Fetches real-time executable Ink Mainnet (57073) token prices in USD (ETH, kBTC, USDC, USDC.e, USDT0, USDG) directly from live multi-DEX liquidity.",
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "agentflow_quote_dex_swap",
     description:
-      "Fetches a live multi-DEX aggregated swap quote on Ink Mainnet (57073) across Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3, Curve, and InkySwap — including exact market output, USD value, DEX routes, AgentFlow tiered protocol fee (0.08% -> 0.02%), and savings vs MetaMask (0.875%).",
+      "Fetches a live multi-DEX aggregated swap quote on Ink Mainnet (57073) across Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3, Curve, and InkySwap — supports Native ETH and ERC-20 tokens (ETH, USDC, USDC.e, USDT0, USDG, WETH, kBTC) with exact output, USD value, DEX routes, AgentFlow tiered protocol fee (0.08% -> 0.02%), and savings vs MetaMask (0.875%).",
     inputSchema: {
       type: "object",
       properties: {
         tokenIn: {
           type: "string",
-          description: "Input token symbol (USDC, USDC.e, USDT0, USDG, WETH, kBTC) or 0x ERC-20 address",
+          description: "Input token symbol (ETH, USDC, USDC.e, USDT0, USDG, WETH, kBTC) or 0x ERC-20 address",
         },
         tokenOut: {
           type: "string",
-          description: "Output token symbol (WETH, USDC, USDC.e, USDT0, USDG, kBTC) or 0x ERC-20 address",
+          description: "Output token symbol (ETH, WETH, USDC, USDC.e, USDT0, USDG, kBTC) or 0x ERC-20 address",
         },
         amountIn: {
           type: "string",
-          description: "Human-readable gross input amount (e.g. '100' for 100 USDC or '0.5' for 0.5 WETH)",
+          description: "Human-readable gross input amount (e.g. '100' for 100 USDC or '0.1' for 0.1 ETH)",
         },
         account: {
           type: "string",
@@ -191,21 +199,21 @@ const TOOLS = [
   {
     name: "agentflow_build_swap_tx",
     description:
-      "Builds ready-to-sign Ink Mainnet (57073) multi-DEX swap calldata (ERC-20 approve + KyberSwap MetaAggregationRouterV2 swap) with slippage protection and native on-chain AgentFlow tiered fee routing to AgentFlowRevenueVault. Works for both standard EOAs and ERC-7579 AgentFlowAccounts.",
+      "Builds ready-to-sign Ink Mainnet (57073) multi-DEX swap calldata (1-click native ETH swap with no approval needed, or ERC-20 approve + KyberSwap MetaAggregationRouterV2 swap) with slippage protection and native on-chain AgentFlow tiered fee routing to AgentFlowRevenueVault. Works for both standard EOAs and ERC-7579 AgentFlowAccounts.",
     inputSchema: {
       type: "object",
       properties: {
         tokenIn: {
           type: "string",
-          description: "Input token symbol (USDC, USDC.e, USDT0, USDG, WETH, kBTC) or 0x ERC-20 address",
+          description: "Input token symbol (ETH, USDC, USDC.e, USDT0, USDG, WETH, kBTC) or 0x ERC-20 address",
         },
         tokenOut: {
           type: "string",
-          description: "Output token symbol (WETH, USDC, USDC.e, USDT0, USDG, kBTC) or 0x ERC-20 address",
+          description: "Output token symbol (ETH, WETH, USDC, USDC.e, USDT0, USDG, kBTC) or 0x ERC-20 address",
         },
         amountIn: {
           type: "string",
-          description: "Human-readable gross input amount (e.g. '50')",
+          description: "Human-readable gross input amount (e.g. '50' or '0.05')",
         },
         sender: {
           type: "string",
@@ -226,7 +234,7 @@ const TOOLS = [
   {
     name: "agentflow_get_account_info",
     description:
-      "Reads live ETH & ERC-20 token balances, SpendingLimitHook status, and contract deployment status for an Ink Mainnet account.",
+      "Reads live Native ETH, Native USDC, USDC.e, and custom ERC-20 balances plus contract deployment status for an Ink Mainnet account.",
     inputSchema: {
       type: "object",
       properties: {
@@ -253,7 +261,7 @@ const TOOLS = [
   {
     name: "agentflow_get_revenue_stats",
     description:
-      "Reads live protocol revenue pending across USDC, USDC.e, USDT0, and WETH in AgentFlowRevenueVault on Ink Mainnet (57073).",
+      "Reads live protocol revenue pending across Native ETH, USDC, USDC.e, USDT0, and WETH in AgentFlowRevenueVault on Ink Mainnet (57073).",
     inputSchema: {
       type: "object",
       properties: {
@@ -288,6 +296,7 @@ async function handleToolCall(name, args = {}) {
         "InkySwap",
       ],
       canonicalTokens: {
+        ETH: INK_TOKENS.ETH,
         USDC: INK_TOKENS.USDC,
         "USDC.e": INK_TOKENS["USDC.E"],
         USDT0: INK_TOKENS.USDT0,
@@ -301,6 +310,40 @@ async function handleToolCall(name, args = {}) {
         { tier: 2, name: "Whale Bot", minVolumeUsd: 500000, swapBps: 2, vaultBps: 1, liquidityBps: 1 },
       ],
       contracts: CONTRACTS,
+    };
+  }
+
+  if (name === "agentflow_get_ink_prices") {
+    const queries = [
+      { key: "ETH", inAddr: CONTRACTS.WETH, outAddr: CONTRACTS.USDC, amtIn: "1000000000000000000", decOut: 6 },
+      { key: "kBTC", inAddr: CONTRACTS.KBTC, outAddr: CONTRACTS.USDC, amtIn: "10000000", decOut: 6, mult: 10 },
+      { key: "USDT0", inAddr: CONTRACTS.USDT0, outAddr: CONTRACTS.USDC, amtIn: "1000000000", decOut: 6, div: 1000 },
+      { key: "USDC.e", inAddr: CONTRACTS.USDC_E, outAddr: CONTRACTS.USDC, amtIn: "1000000000", decOut: 6, div: 1000 },
+      { key: "USDG", inAddr: CONTRACTS.USDG, outAddr: CONTRACTS.USDC, amtIn: "1000000000", decOut: 6, div: 1000 },
+    ];
+    const results = await Promise.all(
+      queries.map(async (q) => {
+        try {
+          const r = await fetch(
+            `${KYBER_INK_API}/routes?tokenIn=${q.inAddr}&tokenOut=${q.outAddr}&amountIn=${q.amtIn}`,
+            { headers: { "x-client-id": "agentflow-ink" } }
+          );
+          const j = await r.json();
+          const out = Number(j?.data?.routeSummary?.amountOut || 0) / 10 ** q.decOut;
+          const price = q.mult ? out * q.mult : q.div ? out / q.div : out;
+          return [q.key, { priceUsdc: Number(price.toFixed(q.key === "ETH" || q.key === "kBTC" ? 2 : 4)), source: "Ink Multi-DEX" }];
+        } catch {
+          return [q.key, { priceUsdc: null, source: "unavailable" }];
+        }
+      })
+    );
+    const prices = Object.fromEntries(results);
+    prices.USDC = { priceUsdc: 1.0, source: "Canonical Reference" };
+    return {
+      network: "inkMainnet",
+      chainId: 57073,
+      timestamp: new Date().toISOString(),
+      prices,
     };
   }
 
@@ -329,8 +372,25 @@ async function handleToolCall(name, args = {}) {
     return {
       network: "inkMainnet",
       chainId: 57073,
-      tokenIn: { symbol: tIn.symbol, address: tIn.address, decimals: tIn.decimals, amount: String(args.amountIn), amountRaw: amountInRaw.toString(), usd: Number(amountInUsd.toFixed(4)) },
-      tokenOut: { symbol: tOut.symbol, address: tOut.address, decimals: tOut.decimals, amount: amountOutFormatted, amountRaw: amountOutRaw.toString(), usd: Number(amountOutUsd.toFixed(4)) },
+      requiresApproval: !tIn.isNative,
+      tokenIn: {
+        symbol: tIn.symbol,
+        address: tIn.address,
+        decimals: tIn.decimals,
+        isNative: Boolean(tIn.isNative),
+        amount: String(args.amountIn),
+        amountRaw: amountInRaw.toString(),
+        usd: Number(amountInUsd.toFixed(4)),
+      },
+      tokenOut: {
+        symbol: tOut.symbol,
+        address: tOut.address,
+        decimals: tOut.decimals,
+        isNative: Boolean(tOut.isNative),
+        amount: amountOutFormatted,
+        amountRaw: amountOutRaw.toString(),
+        usd: Number(amountOutUsd.toFixed(4)),
+      },
       effectiveRate: `1 ${tIn.symbol} = ${(Number(amountOutFormatted) / Number(args.amountIn)).toFixed(6)} ${tOut.symbol}`,
       dexRoutes: dexes,
       routerAddress: data.routerAddress || KYBER_META_ROUTER_V2,
@@ -378,10 +438,27 @@ async function handleToolCall(name, args = {}) {
     }
 
     const router = buildJson.data.routerAddress || routeData.routerAddress || KYBER_META_ROUTER_V2;
-    const approveCalldata = SEL.approve + padAddr(router) + padUint(amountInRaw);
-    const revokeCalldata = SEL.approve + padAddr(router) + padUint(0n);
+    const txValue = tIn.isNative ? String(buildJson.data.transactionValue || amountInRaw.toString()) : "0";
     const amountOutRaw = BigInt(buildJson.data.amountOut || routeData.routeSummary.amountOut);
     const dexes = [...new Set((routeData.routeSummary.route || []).flat().map((hop) => hop.exchange))];
+
+    const transactions = [];
+    const erc7579BatchExecutions = [];
+
+    if (!tIn.isNative) {
+      const approveCalldata = SEL.approve + padAddr(router) + padUint(amountInRaw);
+      const revokeCalldata = SEL.approve + padAddr(router) + padUint(0n);
+      transactions.push({ step: 1, action: "approve", to: tIn.address, value: "0", data: approveCalldata });
+      transactions.push({ step: 2, action: "swap", to: router, value: "0", data: buildJson.data.data });
+      erc7579BatchExecutions.push(
+        { target: tIn.address, value: "0", callData: approveCalldata },
+        { target: router, value: "0", callData: buildJson.data.data },
+        { target: tIn.address, value: "0", callData: revokeCalldata }
+      );
+    } else {
+      transactions.push({ step: 1, action: "swap", to: router, value: txValue, data: buildJson.data.data });
+      erc7579BatchExecutions.push({ target: router, value: txValue, callData: buildJson.data.data });
+    }
 
     return {
       network: "inkMainnet",
@@ -389,32 +466,27 @@ async function handleToolCall(name, args = {}) {
       sender: args.sender,
       recipient,
       slippageBps,
-      tokenIn: { symbol: tIn.symbol, address: tIn.address, amount: String(args.amountIn), amountRaw: amountInRaw.toString() },
-      tokenOut: { symbol: tOut.symbol, address: tOut.address, expectedAmount: formatUnits(amountOutRaw, tOut.decimals), expectedAmountRaw: amountOutRaw.toString(), expectedUsd: Number(Number(buildJson.data.amountOutUsd || 0).toFixed(4)) },
+      requiresApproval: !tIn.isNative,
+      tokenIn: {
+        symbol: tIn.symbol,
+        address: tIn.address,
+        isNative: Boolean(tIn.isNative),
+        amount: String(args.amountIn),
+        amountRaw: amountInRaw.toString(),
+      },
+      tokenOut: {
+        symbol: tOut.symbol,
+        address: tOut.address,
+        isNative: Boolean(tOut.isNative),
+        expectedAmount: formatUnits(amountOutRaw, tOut.decimals),
+        expectedAmountRaw: amountOutRaw.toString(),
+        expectedUsd: Number(Number(buildJson.data.amountOutUsd || 0).toFixed(4)),
+      },
       dexRoutes: dexes,
       feeBps,
       revenueVault: CONTRACTS.AgentFlowRevenueVault,
-      transactions: [
-        {
-          step: 1,
-          action: "approve",
-          to: tIn.address,
-          value: "0",
-          data: approveCalldata,
-        },
-        {
-          step: 2,
-          action: "swap",
-          to: router,
-          value: "0",
-          data: buildJson.data.data,
-        },
-      ],
-      erc7579BatchExecutions: [
-        { target: tIn.address, value: "0", callData: approveCalldata },
-        { target: router, value: "0", callData: buildJson.data.data },
-        { target: tIn.address, value: "0", callData: revokeCalldata },
-      ],
+      transactions,
+      erc7579BatchExecutions,
     };
   }
 
@@ -423,10 +495,11 @@ async function handleToolCall(name, args = {}) {
     const t = args.token ? await resolveToken(args.token) : INK_TOKENS.USDC;
     const acct = args.account;
 
-    const [ethHex, tokBalHex, usdceHex, codeHex] = await Promise.all([
+    const [ethHex, usdcHex, usdceHex, tokBalHex, codeHex] = await Promise.all([
       rpc("eth_getBalance", [acct, "latest"]),
-      ethCall(t.address, SEL.balanceOf + padAddr(acct)).catch(() => "0x0"),
+      ethCall(CONTRACTS.USDC, SEL.balanceOf + padAddr(acct)).catch(() => "0x0"),
       ethCall(CONTRACTS.USDC_E, SEL.balanceOf + padAddr(acct)).catch(() => "0x0"),
+      t.isNative ? rpc("eth_getBalance", [acct, "latest"]) : ethCall(t.address, SEL.balanceOf + padAddr(acct)).catch(() => "0x0"),
       rpc("eth_getCode", [acct, "latest"]),
     ]);
 
@@ -437,12 +510,13 @@ async function handleToolCall(name, args = {}) {
       explorerUrl: `https://explorer.inkonchain.com/address/${acct}`,
       isContractDeployed: codeHex && codeHex.length > 2,
       ethBalance: formatUnits(hexToBigInt(ethHex), 18),
+      usdcBalance: formatUnits(hexToBigInt(usdcHex), 6),
+      usdcEBalance: formatUnits(hexToBigInt(usdceHex), 6),
       token: {
         symbol: t.symbol,
         address: t.address,
         balance: formatUnits(hexToBigInt(tokBalHex), t.decimals),
       },
-      usdcEBalance: formatUnits(hexToBigInt(usdceHex), 6),
     };
   }
 
@@ -478,20 +552,31 @@ async function handleToolCall(name, args = {}) {
 
   if (name === "agentflow_get_revenue_stats") {
     const t = args.token ? await resolveToken(args.token) : INK_TOKENS.USDC;
-    const [usdcVault, usdceVault, usdt0Vault, wethVault, customVault, liqBal] = await Promise.all([
+    const [ethVault, usdcVault, usdceVault, usdt0Vault, wethVault, customVault, liqBal] = await Promise.all([
+      rpc("eth_getBalance", [CONTRACTS.AgentFlowRevenueVault, "latest"]).catch(() => "0x0"),
       ethCall(CONTRACTS.USDC, SEL.balanceOf + padAddr(CONTRACTS.AgentFlowRevenueVault)).catch(() => "0x0"),
       ethCall(CONTRACTS.USDC_E, SEL.balanceOf + padAddr(CONTRACTS.AgentFlowRevenueVault)).catch(() => "0x0"),
       ethCall(CONTRACTS.USDT0, SEL.balanceOf + padAddr(CONTRACTS.AgentFlowRevenueVault)).catch(() => "0x0"),
       ethCall(CONTRACTS.WETH, SEL.balanceOf + padAddr(CONTRACTS.AgentFlowRevenueVault)).catch(() => "0x0"),
-      ethCall(t.address, SEL.balanceOf + padAddr(CONTRACTS.AgentFlowRevenueVault)).catch(() => "0x0"),
-      ethCall(t.address, SEL.balanceOf + padAddr(CONTRACTS.LiquidityGasExecutor)).catch(() => "0x0"),
+      t.isNative
+        ? rpc("eth_getBalance", [CONTRACTS.AgentFlowRevenueVault, "latest"]).catch(() => "0x0")
+        : ethCall(t.address, SEL.balanceOf + padAddr(CONTRACTS.AgentFlowRevenueVault)).catch(() => "0x0"),
+      t.isNative
+        ? Promise.resolve("0x0")
+        : ethCall(t.address, SEL.balanceOf + padAddr(CONTRACTS.LiquidityGasExecutor)).catch(() => "0x0"),
     ]);
     return {
       network: "inkMainnet",
       chainId: 57073,
       revenueVault: CONTRACTS.AgentFlowRevenueVault,
-      selectedToken: { symbol: t.symbol, address: t.address, pendingInVault: formatUnits(hexToBigInt(customVault), t.decimals), pendingInLiquidityExecutor: formatUnits(hexToBigInt(liqBal), t.decimals) },
+      selectedToken: {
+        symbol: t.symbol,
+        address: t.address,
+        pendingInVault: formatUnits(hexToBigInt(customVault), t.decimals),
+        pendingInLiquidityExecutor: formatUnits(hexToBigInt(liqBal), t.decimals),
+      },
       vaultBalances: {
+        ETH: formatUnits(hexToBigInt(ethVault), 18),
         USDC: formatUnits(hexToBigInt(usdcVault), 6),
         "USDC.e": formatUnits(hexToBigInt(usdceVault), 6),
         USDT0: formatUnits(hexToBigInt(usdt0Vault), 6),
@@ -516,7 +601,7 @@ module.exports = async (req, res) => {
   if (req.method === "GET") {
     return res.status(200).json({
       name: "agentflow-ink-mcp",
-      version: "1.1.0",
+      version: "1.2.0",
       protocol: "Model Context Protocol (Streamable HTTP)",
       network: "Ink Mainnet (57073)",
       serverCard: "https://agentflow-ink.vercel.app/.well-known/mcp-server-card.json",
@@ -539,7 +624,7 @@ module.exports = async (req, res) => {
         result: {
           protocolVersion: params.protocolVersion || "2025-03-26",
           capabilities: { tools: {} },
-          serverInfo: { name: "agentflow-ink-mcp", version: "1.1.0" },
+          serverInfo: { name: "agentflow-ink-mcp", version: "1.2.0" },
         },
       });
     }

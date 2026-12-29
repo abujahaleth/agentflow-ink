@@ -40,7 +40,7 @@
     <!-- KPI Row -->
     <section class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Agent Account Balance (USDC.e)</div>
+        <div class="kpi-label">Account Balance (USDC / USDC.e)</div>
         <div class="kpi-value" id="kpiBalance">—</div>
         <div class="kpi-meta" id="kpiEthBalance">ETH: —</div>
       </div>
@@ -77,6 +77,7 @@
             placeholder="0x... (paste any AgentFlow smart account)"
           />
           <button class="btn btn-primary" id="btnRefresh">Refresh Live</button>
+          <button class="btn btn-secondary" id="btnUseMyWallet">Use My Wallet</button>
           <a id="linkAccountExplorer" class="btn btn-ghost" target="_blank" rel="noreferrer">Blockscout ↗</a>
         </div>
       </div>
@@ -162,8 +163,9 @@
           </p>
           <div class="form-grid">
             <div class="field">
-              <label>Pay Token (Ink Mainnet)</label>
+              <label>Pay Token <span id="swapPayBal" class="muted" style="float:right;"></span></label>
               <select id="swapTokenIn" class="mono-input">
+                <option value="ETH">ETH (Native Ether — 1-Click)</option>
                 <option value="USDC" selected>USDC (Native Circle)</option>
                 <option value="USDC.e">USDC.e (Bridged)</option>
                 <option value="USDT0">USD₮0 (Tether Omnichain)</option>
@@ -173,9 +175,10 @@
               </select>
             </div>
             <div class="field">
-              <label>Receive Token (Ink Mainnet)</label>
+              <label>Receive Token</label>
               <select id="swapTokenOut" class="mono-input">
-                <option value="WETH" selected>WETH (Wrapped Ether)</option>
+                <option value="ETH" selected>ETH (Native Ether)</option>
+                <option value="WETH">WETH (Wrapped Ether)</option>
                 <option value="USDC">USDC (Native Circle)</option>
                 <option value="USDC.e">USDC.e (Bridged)</option>
                 <option value="USDT0">USD₮0 (Tether Omnichain)</option>
@@ -185,7 +188,11 @@
             </div>
             <div class="field">
               <label>Input Amount</label>
-              <input id="swapAmountIn" type="number" step="any" class="mono-input" value="100" min="0.0001" />
+              <div class="input-row">
+                <input id="swapAmountIn" type="number" step="any" class="mono-input" value="100" min="0.0001" />
+                <button class="btn btn-ghost" id="btnSwapMax" type="button" title="Use connected wallet balance">MAX</button>
+                <button class="btn btn-ghost" id="btnSwapFlip" type="button" title="Flip pay and receive tokens">⇅</button>
+              </div>
             </div>
             <div class="field">
               <label>Max Slippage</label>
@@ -236,16 +243,36 @@
     <section class="tab-panel" id="tab-revenue">
       <div class="two-col">
         <div class="card">
-          <h3>AgentFlowRevenueVault — Live Mainnet Treasury</h3>
-          <div class="stat-list">
-            <div class="stat-row"><span>Ready to Distribute in Vault (USDC.e)</span><strong id="revVaultPending">—</strong></div>
+          <h3>AgentFlowRevenueVault — Multi-Token Mainnet Treasury</h3>
+          <table class="data-table" style="margin-bottom: 1rem;">
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Pending in Vault</th>
+                <th>Lifetime Distributed</th>
+              </tr>
+            </thead>
+            <tbody id="revTokensTableBody">
+              <tr><td colspan="3" class="muted">Loading Ink Mainnet balances...</td></tr>
+            </tbody>
+          </table>
+          <div class="stat-list" style="margin-bottom: 1rem;">
             <div class="stat-row"><span>Accrued in LiquidityGasExecutor (USDC.e)</span><strong id="revLiqPending">—</strong></div>
             <div class="stat-row"><span>Accrued in InkPaymasterAdapter (USDC.e / ETH)</span><strong id="revPmPending">—</strong></div>
-            <div class="stat-row"><span>Lifetime Distributed Revenue (USDC.e)</span><strong id="revLifetimeDist">—</strong></div>
+          </div>
+          <div class="field" style="margin-bottom: 0.75rem;">
+            <label>Select Asset to Distribute to Protocol Treasury</label>
+            <select id="distributeTokenSelect" class="mono-input">
+              <option value="USDC">USDC (Native Circle)</option>
+              <option value="USDC.e">USDC.e (Bridged)</option>
+              <option value="USDT0">USD₮0 (Tether Omnichain)</option>
+              <option value="WETH">WETH (Wrapped Ether)</option>
+              <option value="ETH">ETH (Native Ether)</option>
+            </select>
           </div>
           <div class="btn-row">
-            <button class="btn btn-secondary" id="btnSweepExecutor">1. Sweep Executor Fees to Vault</button>
-            <button class="btn btn-primary" id="btnDistributeVault">2. Distribute Vault to Treasury</button>
+            <button class="btn btn-secondary" id="btnSweepExecutor">1. Sweep Executor Fees</button>
+            <button class="btn btn-primary" id="btnDistributeVault">2. Distribute Selected Asset</button>
           </div>
         </div>
 
