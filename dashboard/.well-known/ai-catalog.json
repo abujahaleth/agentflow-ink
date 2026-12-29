@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "name": "AgentFlow Ink L2",
+  "description": "ERC-4337, ERC-7579 & EIP-7702 modular smart account infrastructure and 10-tool MCP server for autonomous AI agents on Ink Mainnet (Chain ID 57073).",
+  "homepage": "https://agentflow-ink.vercel.app",
+  "repository": "https://github.com/abujahaleth/agentflow-ink",
+  "contact": {
+    "x": "https://x.com/AgentFlowInk",
+    "telegram": "https://t.me/ufukgocen"
+  },
+  "mcp_servers": [
+    {
+      "name": "agentflow-ink-mcp",
+      "title": "AgentFlow Ink L2 MCP Server",
+      "description": "10-tool Model Context Protocol (MCP) server for ERC-7579 modular smart accounts, SmartSessions, SpendingLimitHook guardrails, volume-tiered DeFi swaps/yield deposits (0.08% -> 0.02%), SuperchainERC20 bridging, and protocol revenue management on Ink Mainnet (57073).",
+      "repository": "https://github.com/abujahaleth/agentflow-ink",
+      "documentation": "https://github.com/abujahaleth/agentflow-ink/blob/main/mcp-server/README.md",
+      "license": "MIT",
+      "transport": "stdio",
+      "categories": ["web3", "defi", "account-abstraction", "ai-agents", "ink-l2"],
+      "tools": [
+        "agentflow_get_network_status",
+        "agentflow_get_account_info",
+        "agentflow_get_revenue_stats",
+        "agentflow_quote_fee",
+        "agentflow_create_agent_account",
+        "agentflow_rebalance_liquidity",
+        "agentflow_execute_swap",
+        "agentflow_deposit_yield",
+        "agentflow_bridge_superchain",
+        "agentflow_distribute_revenue"
+      ]
+    }
+  ]
+}
