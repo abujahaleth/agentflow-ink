@@ -45,6 +45,7 @@ All **13 production contracts** are live and source-verified on Ink Mainnet Bloc
 | `InkPaymasterAdapter` | [`0x49054b529e76a44Aab4ea192F7166E18709E8065`](https://explorer.inkonchain.com/address/0x49054b529e76a44Aab4ea192F7166E18709E8065#code) |
 | `EIP7702DelegationHelper` | [`0xF48AA7FeD47B595a8799E4fA9b00c32ac98d2559`](https://explorer.inkonchain.com/address/0xF48AA7FeD47B595a8799E4fA9b00c32ac98d2559#code) |
 | `AgentFlowSuperchainERC20` (`afUSD`) | [`0xb1568Fc49ad00f1e44EFB1De654f658A9b29e953`](https://explorer.inkonchain.com/address/0xb1568Fc49ad00f1e44EFB1De654f658A9b29e953#code) |
+| **Live 5-Module Genesis Agent Account** | [`0xD265F4825Ed20E4eEA24317a8Bc33075948E2698`](https://explorer.inkonchain.com/address/0xD265F4825Ed20E4eEA24317a8Bc33075948E2698) ([Deploy Tx](https://explorer.inkonchain.com/tx/0x089eda89b8ea39b89c329785d8379a5e948c8c5b21a41c5c5af6762c972a216f)) |
 
 ---
 
@@ -59,8 +60,23 @@ npm test
 npm run agent:demo
 ```
 
-### 2. AI Agent MCP Server (`mcp-server/`) — Defaults to Ink Mainnet (`57073`)
-Connect Claude Desktop, Cursor, Antigravity, or any MCP-compatible AI agent to live Ink Mainnet contracts with 10 built-in tools:
+### 2. AI Agent MCP Server — Live Remote HTTP & Local stdio (`mcp-server/`)
+Connect Claude Desktop, Cursor, Antigravity, or any MCP-compatible AI agent directly to Ink Mainnet (`57073`) with zero setup via our hosted Streamable HTTP endpoint:
+
+- **Remote MCP Endpoint (No Auth Required):** `https://agentflow-ink.vercel.app/api/mcp`
+- **AI Catalog Manifest:** `https://agentflow-ink.vercel.app/.well-known/ai-catalog.json`
+
+```json
+{
+  "mcpServers": {
+    "agentflow-ink": {
+      "url": "https://agentflow-ink.vercel.app/api/mcp"
+    }
+  }
+}
+```
+
+Or run the full 10-tool local stdio server:
 ```bash
 cd mcp-server
 npm install
