@@ -1,0 +1,26 @@
+{
+  "name": "@agentflow/mcp-server",
+  "version": "1.0.0",
+  "description": "Model Context Protocol (MCP) server for AgentFlow ERC-7579 autonomous agent smart accounts, volume-tiered DeFi execution, and revenue vault on Ink L2.",
+  "main": "dist/index.js",
+  "bin": {
+    "agentflow-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "test:live": "ts-node src/test-mcp.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "dotenv": "^16.4.7",
+    "ethers": "^6.13.5",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.3"
+  }
+}

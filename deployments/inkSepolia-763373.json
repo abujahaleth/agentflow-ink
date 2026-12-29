@@ -1,0 +1,61 @@
+{
+  "network": "inkSepolia",
+  "chainId": 763373,
+  "deployedAt": "2026-12-29T00:05:15.432Z",
+  "deployer": "0xaBa43b424C51886C6946dD7E1322E8a1A52C5f36",
+  "explorerBase": "https://explorer-sepolia.inkonchain.com",
+  "entryPoint": "0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108",
+  "canonicalInkPaymaster": "0xFd1Ee688E0aC5905c28a0b99316E451beEc650d0",
+  "canonicalSuperchainBridge": "0x4200000000000000000000000000000000000028",
+  "feeTiers": {
+    "tier0_standard": {
+      "minVolumeUsd": 0,
+      "swapBps": 8,
+      "vaultBps": 5,
+      "liquidityBps": 5
+    },
+    "tier1_proBot": {
+      "minVolumeUsd": 50000,
+      "swapBps": 5,
+      "vaultBps": 3,
+      "liquidityBps": 3
+    },
+    "tier2_whaleBot": {
+      "minVolumeUsd": 500000,
+      "swapBps": 2,
+      "vaultBps": 1,
+      "liquidityBps": 1
+    },
+    "paymasterProtocolFeeBps": 5,
+    "maxSponsoredGasWei": "0.005 ETH",
+    "revenueSplit": {
+      "treasury": {
+        "address": "0xaBa43b424C51886C6946dD7E1322E8a1A52C5f36",
+        "bps": 7000
+      },
+      "gasReserve": {
+        "address": "0xaBa43b424C51886C6946dD7E1322E8a1A52C5f36",
+        "bps": 2000
+      },
+      "ops": {
+        "address": "0xaBa43b424C51886C6946dD7E1322E8a1A52C5f36",
+        "bps": 1000
+      }
+    }
+  },
+  "contracts": {
+    "AgentFlowRevenueVault": "0x7f77ae0000A93180289D3b7B7cae081416c8619c",
+    "AgentFlowFeeTierManager": "0xB0054E234951be7E81e9c54f69DF49a84F01553B",
+    "AgentFlowAccountImplementation": "0x59E2040ac2D188d04eAf45eFc961955c9c72A73D",
+    "AgentFlowAccountFactory": "0x1e232f3346f85A183b74c8b1faBfD443CF1B5f47",
+    "ECDSAValidator": "0xDDD8078FABb924aB4C88D79Da562F606c7dE099A",
+    "SmartSessionsValidator": "0x29e7e97D1632D58ADEdC7de15ADD5a49A811264c",
+    "LiquidityGasExecutor": "0x65795a09589EA45FF9E775349736cBF31D841D7f",
+    "AgentDeFiExecutor": "0x1B68a8e8B8B27bCE39f4900365B94A2a4b674bAC",
+    "AgentCallbackFallback": "0x57Ec832faEF4235100E5CB3E6784bcB7a3Aa77f7",
+    "SpendingLimitHook": "0xaebcf68393e46D931520E5130D29777b1532a224",
+    "InkPaymasterAdapter": "0x34d71457f84AdD255C676c379749E13706fa50F0",
+    "EIP7702DelegationHelper": "0x1Af859425E6643005C20574E25bC4E4f3A689bd5",
+    "AgentFlowSuperchainERC20": "0x4013a20033Ca41AD121AbaE1fB59209c249f95A5"
+  }
+}

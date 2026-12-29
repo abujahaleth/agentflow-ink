@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentFlow — Ink L2 ERC-7579 Autonomous Agent Control Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark">AF</div>
+      <div>
+        <div class="brand-title">
+          AgentFlow <span class="badge-live">Ink Sepolia · 763373</span>
+        </div>
+        <div class="brand-sub" data-i18n="brandSub">
+          ERC-7579 Modular Smart Account Infrastructure for Autonomous AI Agents · 13/13 Blockscout Verified
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="net-pill" id="rpcStatusPill">
+        <span class="dot"></span>
+        <span id="liveBlockText">Syncing Ink Sepolia...</span>
+      </div>
+      <button class="btn btn-secondary" id="btnSwitchInk">Add Ink Sepolia</button>
+      <button class="btn btn-primary" id="btnConnectWallet">Connect Wallet</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Row -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiBalanceLabel">Agent Account Balance</div>
+        <div class="kpi-value" id="kpiBalance">—</div>
+        <div class="kpi-meta" id="kpiEthBalance">ETH: —</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiLimitLabel">Remaining Daily Spending Limit</div>
+        <div class="kpi-value" id="kpiRemaining">—</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="kpiLimitBar" style="width: 0%"></div>
+        </div>
+        <div class="kpi-meta" id="kpiLimitMeta">SpendingLimitHook (24h window)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiTierLabel">Active Fee Tier</div>
+        <div class="kpi-value" id="kpiTier">—</div>
+        <div class="kpi-meta" id="kpiTierMeta">Volume: —</div>
+      </div>
+      <div class="kpi-card kpi-card-accent">
+        <div class="kpi-label" data-i18n="kpiRevLabel">Total Protocol Revenue (RevenueVault)</div>
+        <div class="kpi-value" id="kpiRevenue">—</div>
+        <div class="kpi-meta" id="kpiPendingRevenue">Pending: —</div>
+      </div>
+    </section>
+
+    <!-- Account Selector Bar -->
+    <section class="inspector-bar card">
+      <div class="inspector-left">
+        <label for="accountInput" data-i18n="trackedAccountLabel">Tracked ERC-7579 Agent Account</label>
+        <div class="input-row">
+          <input
+            id="accountInput"
+            type="text"
+            class="mono-input"
+            value="0xD082de7E1Ca3Cd7a47388565eA645CCDF4D1F6e3"
+            placeholder="0x..."
+          />
+          <button class="btn btn-primary" id="btnRefresh" data-i18n="btnRefresh">Refresh Live</button>
+          <a id="linkAccountExplorer" class="btn btn-ghost" target="_blank" rel="noreferrer">Blockscout ↗</a>
+        </div>
+      </div>
+      <div class="module-pills" id="modulePills">
+        <span class="pill">Loading modules...</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="tab-agent" data-i18n="tab1">1. Agent Setup &amp; Guardrails</button>
+      <button class="tab" data-tab="tab-trade" data-i18n="tab2">2. Execution &amp; Fee Calculator</button>
+      <button class="tab" data-tab="tab-revenue" data-i18n="tab3">3. Revenue Vault (70/20/10)</button>
+      <button class="tab" data-tab="tab-contracts" data-i18n="tab4">4. Verified Contracts &amp; MCP</button>
+    </nav>
+
+    <!-- Toast / Tx Banner -->
+    <div id="statusBanner" class="status-banner hidden"></div>
+
+    <!-- TAB 1: Create Agent Account & Security -->
+    <section class="tab-panel active" id="tab-agent">
+      <div class="two-col">
+        <div class="card">
+          <h3 data-i18n="createTitle">Deploy 4-Module ERC-7579 Agent Account</h3>
+          <p class="muted" data-i18n="createDesc">
+            Atomically provisions an autonomous smart account with ECDSAValidator, SmartSessionsValidator, LiquidityGasExecutor, AgentDeFiExecutor, and SpendingLimitHook in a single transaction.
+          </p>
+          <div class="form-grid">
+            <div class="field">
+              <label data-i18n="lblOperator">Operator / Bot Address (defaults to connected wallet)</label>
+              <input id="createOperator" class="mono-input" placeholder="0x... (optional)" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblDailyLimit">Daily Spending Cap (afUSD)</label>
+              <input id="createDailyLimit" type="number" class="mono-input" value="10000" min="1" />
+            </div>
+            <div class="field">
+              <label data-i18n="lblSalt">Account Label (CREATE2 Salt)</label>
+              <input id="createSalt" class="mono-input" placeholder="e.g. ink-alpha-bot-1" />
+            </div>
+            <div class="field checkbox-field">
+              <input id="createWhitelist" type="checkbox" />
+              <label for="createWhitelist" data-i18n="lblWhitelist">Enable Strict Target &amp; Recipient Whitelist</label>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-full" id="btnCreateAccount" data-i18n="btnCreateAccount">
+            Deploy Live Agent Account via Wallet
+          </button>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="tiersTitle">Volume-Tiered Low-Margin Fee Schedule</h3>
+          <p class="muted" data-i18n="tiersDesc">
+            AgentFlowFeeTierManager tracks cumulative bot volume across all modules and unlocks automatic fee discounts as agents scale:
+          </p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="thTier">Tier</th>
+                <th data-i18n="thMinVol">Min. Volume</th>
+                <th data-i18n="thSwap">DeFi Swap</th>
+                <th data-i18n="thLiq">Yield / Bridge</th>
+              </tr>
+            </thead>
+            <tbody id="tierTableBody">
+              <tr><td colspan="4" class="muted">Reading from Ink Sepolia...</td></tr>
+            </tbody>
+          </table>
+          <div class="info-box">
+            <strong data-i18n="eip7702Label">EIP-7702 Delegation:</strong> <span id="eip7702Status">Checking...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Live Fee Quote & Autonomous Rebalance -->
+    <section class="tab-panel" id="tab-trade">
+      <div class="two-col">
+        <div class="card">
+          <h3 data-i18n="quoteTitle">Live Fee &amp; Savings Calculator</h3>
+          <p class="muted" data-i18n="quoteDesc">
+            Reads the tracked agent's active on-chain tier directly from AgentFlowFeeTierManager.
+          </p>
+          <div class="form-grid">
+            <div class="field">
+              <label data-i18n="lblActionType">Action Type</label>
+              <select id="quoteAction" class="mono-input">
+                <option value="0">DeFi Swap (Tier 0: 0.08%)</option>
+                <option value="1">Yield Vault Deposit (Tier 0: 0.05%)</option>
+                <option value="2">Liquidity / Superchain Bridge (Tier 0: 0.05%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label data-i18n="lblAmount">Order Amount (USDC / afUSD)</label>
+              <input id="quoteAmount" type="number" class="mono-input" value="1000" min="1" />
+            </div>
+          </div>
+          <div class="quote-result" id="quoteResult">
+            <div><span data-i18n="lblActiveRate">Effective Fee Rate:</span> <strong id="qRate">—</strong></div>
+            <div><span data-i18n="lblProtoFee">Protocol Fee:</span> <strong id="qFee">—</strong></div>
+            <div><span data-i18n="lblNetAmount">Net Amount:</span> <strong id="qNet">—</strong></div>
+            <div class="savings-line"><span data-i18n="lblVsMetaMask">Savings vs. MetaMask Swap (0.875%):</span> <strong id="qSavings">—</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="rebalanceTitle">Execute Autonomous Liquidity Rebalance</h3>
+          <p class="muted" data-i18n="rebalanceDesc">
+            If your connected wallet is an authorized operator, executes rebalanceLiquidity() through SpendingLimitHook with automatic tiered protocol fee collection.
+          </p>
+          <div class="form-grid">
+            <div class="field">
+              <label data-i18n="lblDestPool">Destination Pool / Recipient Address</label>
+              <input id="rebalanceDest" class="mono-input" placeholder="0x..." />
+            </div>
+            <div class="field">
+              <label data-i18n="lblRebAmount">Amount (afUSD)</label>
+              <input id="rebalanceAmount" type="number" class="mono-input" value="100" min="1" />
+            </div>
+          </div>
+          <button class="btn btn-primary btn-full" id="btnRebalance" data-i18n="btnRebalance">
+            Execute Live Rebalance &amp; Collect Fee
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Revenue Vault -->
+    <section class="tab-panel" id="tab-revenue">
+      <div class="two-col">
+        <div class="card">
+          <h3 data-i18n="revTitle">AgentFlowRevenueVault — Live Treasury Metrics</h3>
+          <div class="stat-list">
+            <div class="stat-row"><span data-i18n="statVaultPending">Ready to Distribute in Vault</span><strong id="revVaultPending">—</strong></div>
+            <div class="stat-row"><span data-i18n="statLiqPending">Accrued in LiquidityGasExecutor</span><strong id="revLiqPending">—</strong></div>
+            <div class="stat-row"><span data-i18n="statPmPending">Accrued in InkPaymasterAdapter (afUSD / ETH)</span><strong id="revPmPending">—</strong></div>
+            <div class="stat-row"><span data-i18n="statLifetimeDist">Lifetime Distributed Revenue</span><strong id="revLifetimeDist">—</strong></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btnSweepExecutor" data-i18n="btnSweep">1. Sweep Executor Fees to Vault</button>
+            <button class="btn btn-primary" id="btnDistributeVault" data-i18n="btnDistribute">2. Distribute Vault (70/20/10)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="splitsTitle">Automated Revenue Split Configuration</h3>
+          <div class="split-bar">
+            <div class="split-seg seg-treasury" style="width: 70%" data-i18n="segTreasury">70% Treasury</div>
+            <div class="split-seg seg-gas" style="width: 20%" data-i18n="segGas">20% Gas</div>
+            <div class="split-seg seg-ops" style="width: 10%" data-i18n="segOps">10% Ops</div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="thRole">Role</th>
+                <th data-i18n="thRecipient">Recipient Wallet</th>
+                <th data-i18n="thShare">Share</th>
+              </tr>
+            </thead>
+            <tbody id="splitsTableBody">
+              <tr><td colspan="3" class="muted">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Verified Contracts & MCP Config -->
+    <section class="tab-panel" id="tab-contracts">
+      <div class="card">
+        <h3 data-i18n="contractsTitle">Ink Sepolia (763373) — 13/13 Blockscout Verified Contracts</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="thContract">Contract</th>
+                <th data-i18n="thAddress">Live Address</th>
+                <th>Explorer</th>
+              </tr>
+            </thead>
+            <tbody id="contractsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.25rem;">
+        <div class="card-head-inline">
+          <h3 data-i18n="mcpTitle">AI Agent MCP Server Configuration (Claude / Cursor / Antigravity)</h3>
+          <button class="btn btn-secondary" id="btnCopyMcp" data-i18n="btnCopyMcp">Copy JSON</button>
+        </div>
+        <pre class="code-block" id="mcpConfigBlock">{
+  "mcpServers": {
+    "agentflow-ink": {
+      "command": "node",
+      "args": ["C:/Gemini_Kanal_Fabrikasi/agentflow/mcp-server/dist/index.js"],
+      "env": {
+        "AGENTFLOW_NETWORK": "inkSepolia"
+      }
+    }
+  }
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    AgentFlow · ERC-4337 / ERC-7579 / EIP-7702 / SuperchainERC20 · Built on Ink L2 (Mainnet 57073 &amp; Sepolia 763373)
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
