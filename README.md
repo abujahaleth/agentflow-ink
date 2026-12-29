@@ -7,9 +7,9 @@
 [![Glama MCP Server](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink/badges/score.svg)](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**AgentFlow** is a live **ERC-4337 + ERC-7579 + EIP-7702** modular smart account, autonomous DeFi execution, and gas-abstraction infrastructure deployed on **Ink Mainnet (`57073`)**.
+**AgentFlow (`v1.2.0`)** is a live **Multi-DEX Swap Aggregator**, **ERC-4337 + ERC-7579 + EIP-7702** modular smart account suite, and **Zero-Setup MCP Server** deployed on **Ink Mainnet (`57073`)**.
 
-Give autonomous AI agents bounded, verifiable on-chain autonomy — **without ever handing over a master private key or stranding bots with 0 ETH**.
+Execute **1-click Native `ETH` & ERC-20 swaps** (`ETH`, `USDC`, `USDC.e`, `USD₮0`, `USDG`, `WETH`, `kBTC`) across **Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3, Curve & InkySwap** at **0.08% → 0.02%** (10x cheaper than MetaMask), and give autonomous AI agents bounded, verifiable on-chain autonomy — **without ever handing over a master private key or stranding bots with 0 ETH**.
 
 ---
 
@@ -61,8 +61,8 @@ npm test
 npm run agent:demo
 ```
 
-### 2. AI Agent MCP Server — Live Multi-DEX Routing (Remote HTTP & Local stdio)
-Connect Claude Desktop, Cursor, Antigravity, or any MCP-compatible AI agent directly to Ink Mainnet (`57073`) with zero setup via our hosted Streamable HTTP endpoint — including **live multi-DEX quotes and ready swap calldata** across **Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3, Curve & InkySwap** (`USDC`, `USDC.e`, `USD₮0`, `USDG`, `WETH`, `kBTC`):
+### 2. AI Agent MCP Server — Live Multi-DEX Routing & Prices (Remote HTTP & Local stdio)
+Connect Claude Desktop, Cursor, Antigravity, or any MCP-compatible AI agent directly to Ink Mainnet (`57073`) with zero setup via our hosted Streamable HTTP endpoint (**7 tools**) — including **live Ink token prices**, **1-click Native `ETH` & ERC-20 multi-DEX quotes**, and **ready swap calldata** across **Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3, Curve & InkySwap** (`ETH`, `USDC`, `USDC.e`, `USD₮0`, `USDG`, `WETH`, `kBTC`):
 
 - **Remote MCP Endpoint (No Auth Required):** `https://agentflow-ink.vercel.app/api/mcp`
 - **AI Catalog Manifest:** `https://agentflow-ink.vercel.app/.well-known/ai-catalog.json`
@@ -77,7 +77,7 @@ Connect Claude Desktop, Cursor, Antigravity, or any MCP-compatible AI agent dire
 }
 ```
 
-Or run the full **12-tool** local stdio server:
+Or run the full **13-tool** local stdio server (see [`mcp-server/README.md`](mcp-server/README.md)):
 ```bash
 cd mcp-server
 npm install
@@ -85,10 +85,11 @@ npm run build
 ```
 
 ### 3. Open-Source Autonomous Ink Mainnet DCA Bot (`examples/ink-dca-bot/`)
-Run a live multi-DEX price quote dry-run (`$0` gas) or schedule automated guarded DCA swaps on Ink Mainnet:
+Run a live multi-DEX price quote dry-run (`$0` gas) or schedule automated guarded DCA swaps (supports Native `ETH` & ERC-20s) on Ink Mainnet:
 ```bash
 npm run bot:dca
-# Custom pair & live execution:
+# Custom pair (Native ETH or ERC-20):
+node examples/ink-dca-bot/index.mjs --in ETH --out USDC --amount 0.05
 node examples/ink-dca-bot/index.mjs --in USDC --out WETH --amount 100
 ```
 

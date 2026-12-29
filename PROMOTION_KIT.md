@@ -1,88 +1,75 @@
-# AgentFlow — Zero-Budget Launch & Distribution Kit (Ink Mainnet 57073)
+# AgentFlow v1.2.0 — Launch & Promotion Copy Kit (Ink Mainnet 57073)
 
-Everything below is ready to copy & paste. All links point to live, verified **Ink Mainnet (`57073`)** production assets:
-- **Live Control Center:** https://agentflow-ink.vercel.app
-- **GitHub Repo:** https://github.com/abujahaleth/agentflow-ink
-- **Verified Mainnet Contracts:** 13/13 `exact_match` on Sourcify v2 (Chain 57073)
-
----
-
-## 1. X (Twitter) Launch Thread (4 Posts)
-
-### Post 1/4 (Hook)
-> AI agents shouldn't hold master private keys — and they shouldn't halt with 0 ETH.
->
-> Today we're launching **AgentFlow** LIVE on @inkonchain Mainnet (`57073`):
-> ERC-7579 + EIP-7702 modular smart accounts + MCP server built specifically for autonomous AI agents.
->
-> Live Control Center: https://agentflow-ink.vercel.app
-> Open-source repo: https://github.com/abujahaleth/agentflow-ink
-
-### Post 2/4 (Security Guardrails)
-> What makes AgentFlow safe for real agent capital?
->
-> - **SmartSessions:** Scoped `transfer` (`0xa9059cbb`) & `approve` (`0x095ea7b3`) session keys with per-action usage limits & mandatory hard expiry
-> - **SpendingLimitHook:** Rolling 24h token/ETH caps, target & recipient whitelists, and `postCheck` balance-delta verification (blocks indirect bridge/router drain bypasses)
-> - **EIP-7702 ready:** ERC-7201 namespaced storage
-
-### Post 3/4 (Bot-Friendly Economics & Native Ink Stack)
-> Built for high-frequency bot scale on Ink L2:
->
-> - **0 ETH UX:** Native Ink Public Paymaster (`0xFd1Ee688...50d0`) support
-> - **SuperchainERC20 (`ERC-7802`):** Native cross-chain liquidity bridging via `0x4200...0028`
-> - **Volume-Tiered Low Fees:**
->   - Standard (`$0+`): 0.08% swap · 0.05% yield/bridge
->   - Pro Bot (`$50k+`): 0.05% swap · 0.03% yield/bridge
->   - Whale Bot (`$500k+`): 0.02% swap · 0.01% yield/bridge
-
-### Post 4/4 (Plug-and-Play MCP for AI Agents)
-> Any Claude, Cursor, Gemini, or custom AI bot can connect in 60 seconds using our built-in **10-tool MCP Server** (`mcp-server/`).
->
-> All 13 Ink Mainnet contracts are live & `exact_match` verified (28/28 tests passing).
->
-> Try the live Mainnet dashboard & inspect every contract:
-> https://agentflow-ink.vercel.app
-> https://github.com/abujahaleth/agentflow-ink
+All copy below reflects **AgentFlow v1.2.0** live on **Ink Mainnet (`57073`)**:
+- **Live Swap & Control Center:** https://agentflow-ink.vercel.app
+- **Zero-Setup Remote MCP (7 Tools):** https://agentflow-ink.vercel.app/api/mcp
+- **Glama MCP Directory (Live):** https://glama.ai/mcp/servers/abujahaleth/agentflow-ink
+- **GitHub Repository (MIT):** https://github.com/abujahaleth/agentflow-ink
+- **Live 5-Module Genesis Agent Account:** https://explorer.inkonchain.com/address/0xD265F4825Ed20E4eEA24317a8Bc33075948E2698
 
 ---
 
-## 2. Ink Discord (`#builders` / `#showcase`) Post
+## 1. X (`@AgentFlowInk`) — v1.2.0 Feature Announcement Post (Ready for Next Day)
 
-> **AgentFlow is now LIVE on Ink Mainnet (`57073`)!**
+> AgentFlow v1.2.0 is LIVE on @inkonchain Mainnet (57073) ⚡
 >
-> We built an open-source **ERC-4337 + ERC-7579 + EIP-7702** modular smart account & DeFi execution infrastructure specifically for autonomous AI agents on Ink:
-> - **4 ERC-7579 Module Types:** `ECDSAValidator`, `SmartSessionsValidator` (`0xa9059cbb` / `0x095ea7b3`, usage limits & hard expiry), `LiquidityGasExecutor` (SuperchainERC20 `ERC-7802` bridge + Ink Public Paymaster), `AgentDeFiExecutor` (slippage-protected swaps + ERC-4626 yield vaults), `AgentCallbackFallback` (ERC-2771), and `SpendingLimitHook` (rolling period caps + whitelists + `postCheck` delta guard).
-> - **Bot-Friendly Volume Fee Tiers:** 0.08% → 0.05% → 0.02% swaps; 0.05% → 0.03% → 0.01% yield & bridges.
-> - **10-Tool MCP Server:** Ready for Claude, Cursor, Gemini & ElizaOS agents.
-> - **13/13 Contracts Verified (`exact_match`)** + 28/28 automated tests passing.
+> Now with 1-Click Native ETH + Multi-DEX Swaps (Uniswap V4, Aero & Velodrome Slipstream, Curve, InkySwap) at 0.08% (10x cheaper than MetaMask), live Ink prices via Remote MCP & an open-source DCA bot.
 >
-> Live Mainnet Control Center: https://agentflow-ink.vercel.app
-> GitHub: https://github.com/abujahaleth/agentflow-ink
->
-> Would love feedback from fellow Ink builders & bot devs!
+> 🔁 Swap: https://agentflow-ink.vercel.app
+> 🌐 Glama: https://glama.ai/mcp/servers/abujahaleth/agentflow-ink
 
 ---
 
-## 3. Free MCP Agent Directories (Submit `https://github.com/abujahaleth/agentflow-ink`)
+## 2. X (`@AgentFlowInk`) — Optional Updated Bio (156 / 160 chars)
 
-1. **Smithery.ai:** https://smithery.ai/new *(Paste `https://github.com/abujahaleth/agentflow-ink` — `smithery.yaml` + `Dockerfile` are already included!)*
-2. **Glama.ai MCP Directory:** https://glama.ai/mcp/servers *(Click "Add Server" → paste GitHub URL)*
-3. **PulseMCP:** https://www.pulsemcp.com/submit *(Paste GitHub URL + description)*
-4. **Awesome MCP Servers (GitHub PR):** https://github.com/punkpeye/awesome-mcp-servers *(Add AgentFlow under Web3 / Finance)*
+> Live Multi-DEX Swap (0.08%), ERC-7579 Smart Accounts & Zero-Setup MCP for AI Agents on @inkonchain Mainnet (57073). 13/13 verified · MIT · Built for bots ⚡
 
 ---
 
-## 4. Reddit (`r/ethdev`) Technical Post Title & Body
+## 3. Ink Resmi Telegram Topluluğu (Ready to Paste)
 
-**Title:** `We built & deployed an open-source ERC-7579 + EIP-7702 modular smart account & MCP server for AI agents on Ink L2 (13 contracts, 28 tests)`
+```text
+Hey Ink builders! 👋 Just shipped AgentFlow v1.2.0 live on Ink Mainnet (57073) — an open-source Multi-DEX Swap Engine, ERC-7579 Modular Smart Account suite, and Zero-Setup MCP Server built for autonomous AI agents & traders on Ink.
+
+What's live right now:
+🔁 1-Click Native ETH & ERC-20 Multi-DEX Swaps (Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3, Curve & InkySwap) at 0.08% -> 0.02% (10x cheaper than MetaMask's 0.875%)
+🛡️ 13/13 Verified Contracts (ERC-4337 + ERC-7579 + EIP-7702 + SmartSessions + SpendingLimitHook + Multi-Token RevenueVault)
+🔌 Zero-Setup Remote MCP (7 tools incl. live Ink prices, quotes & swap calldata): https://agentflow-ink.vercel.app/api/mcp
+🤖 Open-Source Autonomous Ink DCA Bot (`npm run bot:dca`)
+
+Try Live Swap & Dashboard: https://agentflow-ink.vercel.app
+Glama MCP Directory: https://glama.ai/mcp/servers/abujahaleth/agentflow-ink
+GitHub (MIT): https://github.com/abujahaleth/agentflow-ink
+
+Would love feedback from anyone trading or building AI agents on Ink!
+```
+
+---
+
+## 4. Reddit (`r/ethdev` / `r/ModelContextProtocol`) Post
+
+**Title:** `AgentFlow v1.2.0 — Open-source Multi-DEX Swap Aggregator (1-Click Native ETH), ERC-7579 Smart Accounts & Zero-Setup Remote MCP on Ink Mainnet (57073)`
 
 **Body:**
-> Sharing our open-source architecture for giving autonomous AI agents bounded on-chain execution on OP Stack / Ink Mainnet (`57073`) without handing over master keys:
+> We built and deployed **AgentFlow v1.2.0** (MIT) on **Ink Mainnet (`57073`)** so both humans and autonomous AI agents (Claude, Cursor, custom trading/DCA bots) can query live Ink DEX liquidity, execute 1-click Native ETH / ERC-20 swaps, and enforce strict on-chain spending guardrails:
 >
-> - **ERC-7201 Namespaced Storage** in `AgentFlowAccount.sol` so the exact same singleton works as both a CREATE2 proxy and an EIP-7702 EOA delegation target.
-> - **SmartSessionsValidator** enforcing target contract, `transfer`/`approve` selectors, per-action + total usage caps, mandatory `validUntil` hard expiry (packed into ERC-4337 `validationData`), and blocking `DELEGATECALL` / admin escalation.
-> - **Defense-in-Depth SpendingLimitHook:** `preCheck()` enforces whitelists and calldata spend while crediting `accountedOutflow` (avoiding double-count on same-batch `approve` + `swap`), and `postCheck()` catches indirect balance drains like `SuperchainTokenBridge.sendERC20` (`ERC-7802`).
-> - **10-Tool MCP Server** + **Static Control Center**: https://agentflow-ink.vercel.app
+> - **Multi-DEX Swap Routing (Audited KyberSwap MetaAggregationRouterV2):** Aggregates Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3, Curve & InkySwap with 0.08% → 0.02% volume-tiered fees (`ETH`, `USDC`, `USDC.e`, `USD₮0`, `USDG`, `WETH`, `kBTC`).
+> - **Zero-Setup Remote MCP (Streamable HTTP, 7 tools) + Local stdio MCP (13 tools):** Includes live Ink token prices (`agentflow_get_ink_prices`), live multi-DEX quotes (`agentflow_quote_dex_swap`), and unsigned approve/swap + ERC-7579 batch calldata generation (`agentflow_build_swap_tx`).
+> - **ERC-7579 + EIP-7702 Guardrails:** 13/13 verified contracts including `SmartSessionsValidator`, `SpendingLimitHook` (24h rolling caps + whitelists + `postCheck` delta protection), and a 5-asset `AgentFlowRevenueVault`.
+> - **Open-Source Ink DCA Bot:** Ready-to-run dry-run & live execution script (`npm run bot:dca`).
 >
-> Repo (MIT): https://github.com/abujahaleth/agentflow-ink
-> Happy to discuss ERC-7579 / EIP-7702 security edge cases!
+> - Live Web App: https://agentflow-ink.vercel.app
+> - Remote MCP URL: `https://agentflow-ink.vercel.app/api/mcp`
+> - Glama Listing: https://glama.ai/mcp/servers/abujahaleth/agentflow-ink
+> - GitHub: https://github.com/abujahaleth/agentflow-ink
+
+---
+
+## 5. Active Directories & PR Tracker
+
+- **Glama MCP Directory (LIVE):** https://glama.ai/mcp/servers/abujahaleth/agentflow-ink
+- **PulseMCP (Processing):** https://www.pulsemcp.com/submit/9S3JkSNn1D12d6B8mFH6SgtG
+- **Ink Ecosystem Map:** Submitted via Tally (`@AgentFlowInk` / `@ufukgocen`)
+- **punkpeye/awesome-mcp-servers (80k+ ⭐):** https://github.com/punkpeye/awesome-mcp-servers/pull/25454
+- **BlockRunAI/awesome-finance-mcp:** https://github.com/BlockRunAI/awesome-finance-mcp/pull/281
+- **badkk/awesome-crypto-mcp-servers:** https://github.com/badkk/awesome-crypto-mcp-servers/pull/177
