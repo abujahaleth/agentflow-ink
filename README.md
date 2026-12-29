@@ -4,6 +4,7 @@
 [![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-agentflow--ink.vercel.app-06b6d4)](https://agentflow-ink.vercel.app)
 [![Verified](https://img.shields.io/badge/Blockscout%20Verified-13%2F13-10b981)](deployments/inkMainnet-57073.json)
 [![Tests](https://img.shields.io/badge/Tests-28%2F28%20Passing-10b981)](#quick-start)
+[![Glama MCP Server](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink/badges/score.svg)](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **AgentFlow** is a live **ERC-4337 + ERC-7579 + EIP-7702** modular smart account, autonomous DeFi execution, and gas-abstraction infrastructure deployed on **Ink Mainnet (`57073`)**.
@@ -82,6 +83,11 @@ cd mcp-server
 npm install
 npm run build
 ```
+
+#### Try & Inspect on Glama
+Browse AgentFlow's MCP listing, review server metadata, and test tools online via [Glama MCP Directory](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink) or [MCP Inspector](https://glama.ai/mcp/inspector):
+
+[![AgentFlow Ink MCP server](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink/badges/card.svg)](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink)
 
 ### 3. Live Control Center (`dashboard/`)
 - Production URL: **https://agentflow-ink.vercel.app**
