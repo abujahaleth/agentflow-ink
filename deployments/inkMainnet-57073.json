@@ -1,0 +1,53 @@
+{
+  "network": "inkMainnet",
+  "chainId": 57073,
+  "deployedAt": "2026-12-29T12:49:22.100Z",
+  "deployer": "0xBAE7137224C6eAD296de2A62A441DA4708aFAAc1",
+  "explorerBase": "https://explorer.inkonchain.com",
+  "entryPoint": "0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108",
+  "canonicalInkPaymaster": "0xFd1Ee688E0aC5905c28a0b99316E451beEc650d0",
+  "canonicalSuperchainBridge": "0x4200000000000000000000000000000000000028",
+  "feeTiers": {
+    "tier0_standard": {
+      "minVolumeUsd": 0,
+      "swapBps": 8,
+      "vaultBps": 5,
+      "liquidityBps": 5
+    },
+    "tier1_proBot": {
+      "minVolumeUsd": 50000,
+      "swapBps": 5,
+      "vaultBps": 3,
+      "liquidityBps": 3
+    },
+    "tier2_whaleBot": {
+      "minVolumeUsd": 500000,
+      "swapBps": 2,
+      "vaultBps": 1,
+      "liquidityBps": 1
+    },
+    "paymasterProtocolFeeBps": 5,
+    "maxSponsoredGasWei": "0.005 ETH",
+    "revenueSplits": [
+      {
+        "recipient": "0x137D04E3e3C4AbBf3c2680744a9b5Cec327031d8",
+        "shareBps": 10000
+      }
+    ]
+  },
+  "contracts": {
+    "AgentFlowRevenueVault": "0xea81648C5f87eca9e038779fcdB7633bBDb9bbE8",
+    "AgentFlowFeeTierManager": "0xf45EE71D7d2E7C863CEC172C77c4531a0Da0D11C",
+    "AgentFlowAccountImplementation": "0xC2d3b29FF99FA6Ee401086F1e31574fB075AF918",
+    "AgentFlowAccountFactory": "0x15a4493Df8F7b815F118Fe381f5Ba4c3D2f9Fa82",
+    "ECDSAValidator": "0xAEFA8A8722616C6d5Cdd8725C42CFF56AFD6b422",
+    "SmartSessionsValidator": "0x0628FC492FAf3C0d2bc87fe31AB7De111a9c2986",
+    "LiquidityGasExecutor": "0xAed71323A6684880834C4c08C2C4349F59c5ca77",
+    "AgentDeFiExecutor": "0x995139624a1AA422E15Fcd6b500662F721F45140",
+    "AgentCallbackFallback": "0xE6ACcc82503047Bfd0D01bafBA05269B54b2e893",
+    "SpendingLimitHook": "0xc06AcC7ECA369cA0Fb0aeCe84386d260EE9394aA",
+    "InkPaymasterAdapter": "0x49054b529e76a44Aab4ea192F7166E18709E8065",
+    "EIP7702DelegationHelper": "0xF48AA7FeD47B595a8799E4fA9b00c32ac98d2559",
+    "AgentFlowSuperchainERC20": "0xb1568Fc49ad00f1e44EFB1De654f658A9b29e953"
+  }
+}

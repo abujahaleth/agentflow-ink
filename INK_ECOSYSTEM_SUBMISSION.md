@@ -1,4 +1,4 @@
-# Ink Ecosystem Map & Office Hours Submission Pack
+# Ink Ecosystem Map & Office Hours Submission Pack (Mainnet Live)
 
 Use the ready-made copy below when submitting **AgentFlow** to the Ink Ecosystem Directory or booking Ink Technical Office Hours at **https://docs.inkonchain.com**.
 
@@ -14,43 +14,44 @@ ERC-7579 Modular Smart Accounts & Gasless Liquidity Engine for AI Agents on Ink
 **Category:** Account Abstraction / Infrastructure / AI Agents / DeFi
 
 **One-Paragraph Description:**
-AgentFlow is an ERC-4337, ERC-7579, and EIP-7702 modular smart account infrastructure built natively for autonomous AI agents on Ink L2. It combines scoped SmartSessions (`transfer`/`approve`, usage caps, hard expiry), defense-in-depth on-chain `SpendingLimitHook` guardrails (rolling period caps, whitelists, and `postCheck` balance-delta verification), gasless/stablecoin execution via Ink Paymaster, and native SuperchainERC20 (`ERC-7802`) cross-chain liquidity bridging — complete with an open-source MCP Server so any AI agent can operate safely on Ink in minutes.
+AgentFlow is an ERC-4337, ERC-7579, and EIP-7702 modular smart account infrastructure live on Ink Mainnet (`57073`) built natively for autonomous AI agents. It combines scoped SmartSessions (`transfer`/`approve`, usage caps, hard expiry), defense-in-depth on-chain `SpendingLimitHook` guardrails (rolling period caps, whitelists, and `postCheck` balance-delta verification), gasless/stablecoin execution via Ink Public Paymaster, and native SuperchainERC20 (`ERC-7802`) cross-chain liquidity bridging — complete with an open-source MCP Server so any AI agent can operate safely on Ink in minutes.
 
-**Key Live Proof Links (Ink Sepolia — Chain ID 763373):**
-- **Live Dashboard:** `https://agentflow-ink.vercel.app`
+**Key Live Proof Links (Ink Mainnet — Chain ID 57073):**
+- **Live Control Center:** `https://agentflow-ink.vercel.app`
 - **GitHub Repository:** `https://github.com/abujahaleth/agentflow-ink`
-- **Verified Smart Account Implementation:** `https://explorer-sepolia.inkonchain.com/address/0x59E2040ac2D188d04eAf45eFc961955c9c72A73D#code`
-- **Verified Account Factory:** `https://explorer-sepolia.inkonchain.com/address/0x1e232f3346f85A183b74c8b1faBfD443CF1B5f47#code`
-- **Verified SmartSessions Validator:** `https://explorer-sepolia.inkonchain.com/address/0x29e7e97D1632D58ADEdC7de15ADD5a49A811264c#code`
-- **Verified SpendingLimitHook:** `https://explorer-sepolia.inkonchain.com/address/0xaebcf68393e46D931520E5130D29777b1532a224#code`
-- **Live End-to-End Agent Account & Transactions:** `https://explorer-sepolia.inkonchain.com/address/0xD082de7E1Ca3Cd7a47388565eA645CCDF4D1F6e3`
-- **Live Protocol Revenue Vault Distribution Tx:** `https://explorer-sepolia.inkonchain.com/tx/0x6bd81d47521b4f6f63bbe8c851d99c6ba1c196cf93e9d15d4686eb4dd74b47d7`
+- **Verified Smart Account Implementation:** `https://explorer.inkonchain.com/address/0xC2d3b29FF99FA6Ee401086F1e31574fB075AF918#code`
+- **Verified Account Factory:** `https://explorer.inkonchain.com/address/0x15a4493Df8F7b815F118Fe381f5Ba4c3D2f9Fa82#code`
+- **Verified SmartSessions Validator:** `https://explorer.inkonchain.com/address/0x0628FC492FAf3C0d2bc87fe31AB7De111a9c2986#code`
+- **Verified SpendingLimitHook:** `https://explorer.inkonchain.com/address/0xc06AcC7ECA369cA0Fb0aeCe84386d260EE9394aA#code`
+- **Verified AgentDeFiExecutor:** `https://explorer.inkonchain.com/address/0x995139624a1AA422E15Fcd6b500662F721F45140#code`
+- **Verified AgentFlowFeeTierManager:** `https://explorer.inkonchain.com/address/0xf45EE71D7d2E7C863CEC172C77c4531a0Da0D11C#code`
+- **Verified AgentFlowRevenueVault:** `https://explorer.inkonchain.com/address/0xea81648C5f87eca9e038779fcdB7633bBDb9bbE8#code`
 
 ---
 
 ## 2. Ink Technical Office Hours Agenda (15-Min Call)
 
-> Hi Ink team — we built **AgentFlow**, an open-source ERC-7579 + EIP-7702 smart account & MCP infrastructure for autonomous AI agents, already live and 13/13 verified on Ink Sepolia (`763373`).
+> Hi Ink team — we built and launched **AgentFlow**, an open-source ERC-7579 + EIP-7702 smart account & MCP infrastructure for autonomous AI agents, now live and 13/13 verified on **Ink Mainnet (`57073`)**.
 >
 > **Topics we'd love to cover in 15 minutes:**
-> 1. Integrating directly with Ink Public Paymaster (`0xFd1Ee688E0aC5905c28a0b99316E451beEc650d0`) and EntryPoint v0.8 for USDC/USD₮0/USDG agent gas sponsorship on Mainnet (`57073`).
-> 2. Recommended DEX router & ERC-4626 yield vault partners on Ink Mainnet for our `AgentDeFiExecutor`.
-> 3. Listing AgentFlow on the Ink Ecosystem Map ahead of our Ink Mainnet launch.
+> 1. Listing AgentFlow on the official Ink Ecosystem Map (`inkonchain.com`).
+> 2. Optimizing direct integration with Ink Public Paymaster (`0xFd1Ee688E0aC5905c28a0b99316E451beEc650d0`) and EntryPoint v0.8 for USDC/USD₮0/USDG agent gas sponsorship.
+> 3. Connecting with Ink DEX & ERC-4626 yield vault partners for our `AgentDeFiExecutor`.
 
 ---
 
 ## 3. Launch Post Draft (X / Ink Discord `#builders`)
 
-> Built **AgentFlow** on @inkonchain — ERC-7579 + EIP-7702 modular smart accounts built specifically for autonomous AI agents.
+> **AgentFlow is LIVE on @inkonchain Mainnet (`57073`)** — ERC-7579 + EIP-7702 modular smart accounts built specifically for autonomous AI agents.
 >
-> Why agents need this:
+> Built for high-frequency bot safety & scale:
 > - **SmartSessions:** Scoped `transfer`/`approve` keys with usage limits & mandatory hard expiry
 > - **SpendingLimitHook:** Rolling daily caps + whitelists + `postCheck` balance-delta guard
-> - **0 ETH UX:** Ink Paymaster (sponsored + stablecoin gas)
+> - **0 ETH UX:** Ink Public Paymaster (USDC/USD₮0/USDG gas)
 > - **SuperchainERC20:** Native ERC-7802 cross-chain liquidity bridging
 > - **Plug-and-Play MCP Server:** 10 tools ready for Claude, Cursor, Gemini & custom bots
 > - **Bot-Friendly Tiered Fees:** 0.08% -> 0.05% -> 0.02% as agent volume scales
 >
-> All 13 contracts are live & verified on Ink Sepolia (`763373`).
+> All 13 contracts are live & verified on Ink Mainnet Blockscout.
 > Live Control Center: https://agentflow-ink.vercel.app
 > GitHub Repo: https://github.com/abujahaleth/agentflow-ink

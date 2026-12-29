@@ -1,36 +1,38 @@
 import { ethers } from "https://cdn.jsdelivr.net/npm/ethers@6.13.5/+esm";
 
-const INK_SEPOLIA = {
-  chainId: 763373,
-  chainIdHex: "0xba5ed",
-  name: "Ink Sepolia",
+const INK_MAINNET = {
+  chainId: 57073,
+  chainIdHex: "0xdef1",
+  name: "Ink",
   rpcUrls: [
-    "https://rpc-gel-sepolia.inkonchain.com",
-    "https://rpc-qnd-sepolia.inkonchain.com",
+    "https://rpc-gel.inkonchain.com",
+    "https://rpc-qnd.inkonchain.com",
   ],
-  explorer: "https://explorer-sepolia.inkonchain.com",
+  explorer: "https://explorer.inkonchain.com",
   superchainBridge: "0x4200000000000000000000000000000000000028",
+  inkPublicPaymaster: "0xFd1Ee688E0aC5905c28a0b99316E451beEc650d0",
+  usdc: "0xF1815bd50389c46847f0Bda824eC8da914045D14", // Bridged USDC.e on Ink Mainnet
   contracts: {
-    AgentFlowRevenueVault: "0x7f77ae0000A93180289D3b7B7cae081416c8619c",
-    AgentFlowFeeTierManager: "0xB0054E234951be7E81e9c54f69DF49a84F01553B",
-    AgentFlowAccountImplementation: "0x59E2040ac2D188d04eAf45eFc961955c9c72A73D",
-    AgentFlowAccountFactory: "0x1e232f3346f85A183b74c8b1faBfD443CF1B5f47",
-    ECDSAValidator: "0xDDD8078FABb924aB4C88D79Da562F606c7dE099A",
-    SmartSessionsValidator: "0x29e7e97D1632D58ADEdC7de15ADD5a49A811264c",
-    LiquidityGasExecutor: "0x65795a09589EA45FF9E775349736cBF31D841D7f",
-    AgentDeFiExecutor: "0x1B68a8e8B8B27bCE39f4900365B94A2a4b674bAC",
-    AgentCallbackFallback: "0x57Ec832faEF4235100E5CB3E6784bcB7a3Aa77f7",
-    SpendingLimitHook: "0xaebcf68393e46D931520E5130D29777b1532a224",
-    InkPaymasterAdapter: "0x34d71457f84AdD255C676c379749E13706fa50F0",
-    EIP7702DelegationHelper: "0x1Af859425E6643005C20574E25bC4E4f3A689bd5",
-    AgentFlowSuperchainERC20: "0x4013a20033Ca41AD121AbaE1fB59209c249f95A5",
+    AgentFlowRevenueVault: "0xea81648C5f87eca9e038779fcdB7633bBDb9bbE8",
+    AgentFlowFeeTierManager: "0xf45EE71D7d2E7C863CEC172C77c4531a0Da0D11C",
+    AgentFlowAccountImplementation: "0xC2d3b29FF99FA6Ee401086F1e31574fB075AF918",
+    AgentFlowAccountFactory: "0x15a4493Df8F7b815F118Fe381f5Ba4c3D2f9Fa82",
+    ECDSAValidator: "0xAEFA8A8722616C6d5Cdd8725C42CFF56AFD6b422",
+    SmartSessionsValidator: "0x0628FC492FAf3C0d2bc87fe31AB7De111a9c2986",
+    LiquidityGasExecutor: "0xAed71323A6684880834C4c08C2C4349F59c5ca77",
+    AgentDeFiExecutor: "0x995139624a1AA422E15Fcd6b500662F721F45140",
+    AgentCallbackFallback: "0xE6ACcc82503047Bfd0D01bafBA05269B54b2e893",
+    SpendingLimitHook: "0xc06AcC7ECA369cA0Fb0aeCe84386d260EE9394aA",
+    InkPaymasterAdapter: "0x49054b529e76a44Aab4ea192F7166E18709E8065",
+    EIP7702DelegationHelper: "0xF48AA7FeD47B595a8799E4fA9b00c32ac98d2559",
+    AgentFlowSuperchainERC20: "0xb1568Fc49ad00f1e44EFB1De654f658A9b29e953",
   },
 };
 
-const C = INK_SEPOLIA.contracts;
-const readProvider = new ethers.JsonRpcProvider(INK_SEPOLIA.rpcUrls[0]);
+const C = INK_MAINNET.contracts;
+const TOKEN_ADDR = INK_MAINNET.usdc;
+const readProvider = new ethers.JsonRpcProvider(INK_MAINNET.rpcUrls[0]);
 const TIER_NAMES = ["Tier 0 (Standard)", "Tier 1 (Pro Bot)", "Tier 2 (Whale)"];
-const SPLIT_ROLES = ["Protocol Treasury", "Gas Sponsor Reserve", "Operations / Dev"];
 
 const ABIS = {
   ERC20: [
@@ -87,12 +89,12 @@ function showBanner(html, type = "") {
   el.innerHTML = html;
 }
 
-async function ensureInkSepoliaNetwork() {
+async function ensureInkMainnetNetwork() {
   if (!window.ethereum) throw new Error("MetaMask not detected.");
   try {
     await window.ethereum.request({
       method: "wallet_switchEthereumChain",
-      params: [{ chainId: INK_SEPOLIA.chainIdHex }],
+      params: [{ chainId: INK_MAINNET.chainIdHex }],
     });
   } catch (err) {
     if (err?.code === 4902) {
@@ -100,11 +102,11 @@ async function ensureInkSepoliaNetwork() {
         method: "wallet_addEthereumChain",
         params: [
           {
-            chainId: INK_SEPOLIA.chainIdHex,
-            chainName: INK_SEPOLIA.name,
+            chainId: INK_MAINNET.chainIdHex,
+            chainName: INK_MAINNET.name,
             nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
-            rpcUrls: INK_SEPOLIA.rpcUrls,
-            blockExplorerUrls: [INK_SEPOLIA.explorer],
+            rpcUrls: INK_MAINNET.rpcUrls,
+            blockExplorerUrls: [INK_MAINNET.explorer],
           },
         ],
       });
@@ -118,17 +120,17 @@ async function connectWallet() {
   try {
     if (!window.ethereum) {
       showBanner(
-        "MetaMask not detected. Read-only live Ink Sepolia telemetry still works without a wallet.",
+        "MetaMask not detected. Read-only live Ink Mainnet telemetry still works without a wallet.",
         "err"
       );
       return;
     }
-    await ensureInkSepoliaNetwork();
+    await ensureInkMainnetNetwork();
     const browserProvider = new ethers.BrowserProvider(window.ethereum);
     walletSigner = await browserProvider.getSigner();
     walletAddress = await walletSigner.getAddress();
     $("btnConnectWallet").textContent = shortAddr(walletAddress);
-    showBanner(`Wallet connected: <strong>${walletAddress}</strong> (Ink Sepolia)`, "ok");
+    showBanner(`Wallet connected: <strong>${walletAddress}</strong> (Ink Mainnet)`, "ok");
   } catch (err) {
     showBanner(`Wallet error: ${err.message}`, "err");
   }
@@ -141,10 +143,10 @@ async function refreshAll() {
     return;
   }
 
-  $("linkAccountExplorer").href = `${INK_SEPOLIA.explorer}/address/${account}`;
+  $("linkAccountExplorer").href = `${INK_MAINNET.explorer}/address/${account}`;
 
   try {
-    const token = new ethers.Contract(C.AgentFlowSuperchainERC20, ABIS.ERC20, readProvider);
+    const token = new ethers.Contract(TOKEN_ADDR, ABIS.ERC20, readProvider);
     const hook = new ethers.Contract(C.SpendingLimitHook, ABIS.HOOK, readProvider);
     const tier = new ethers.Contract(C.AgentFlowFeeTierManager, ABIS.TIER, readProvider);
     const vault = new ethers.Contract(C.AgentFlowRevenueVault, ABIS.VAULT, readProvider);
@@ -153,26 +155,26 @@ async function refreshAll() {
     const helper7702 = new ethers.Contract(C.EIP7702DelegationHelper, ABIS.EIP7702, readProvider);
     const acct = new ethers.Contract(account, ABIS.ACCOUNT, readProvider);
 
-    const [blockNum, feeData, ethBal, afBal, remLimit, limitState, wlOn, vol, acctTier] =
+    const [blockNum, feeData, ethBal, usdcBal, remLimit, limitState, wlOn, vol, acctTier] =
       await Promise.all([
         readProvider.getBlockNumber(),
         readProvider.getFeeData(),
         readProvider.getBalance(account),
-        token.balanceOf(account),
-        hook.getRemainingAllowance(account, C.AgentFlowSuperchainERC20),
-        hook.getTokenLimit(account, C.AgentFlowSuperchainERC20),
+        token.balanceOf(account).catch(() => 0n),
+        hook.getRemainingAllowance(account, TOKEN_ADDR),
+        hook.getTokenLimit(account, TOKEN_ADDR),
         hook.whitelistEnabled(account),
         tier.accountVolume(account),
         tier.getAccountTier(account),
       ]);
 
-    const [allTiers, vPending, vDist, liqFee, pmAfFee, pmEthFee, splits, d7702, code] =
+    const [allTiers, vPending, vDist, liqFee, pmUsdcFee, pmEthFee, splits, d7702, code] =
       await Promise.all([
         tier.getTiers(),
-        vault.pendingBalance(C.AgentFlowSuperchainERC20),
-        vault.totalDistributedByToken(C.AgentFlowSuperchainERC20),
-        liq.accumulatedFees(C.AgentFlowSuperchainERC20),
-        pm.accumulatedFees(C.AgentFlowSuperchainERC20),
+        vault.pendingBalance(TOKEN_ADDR),
+        vault.totalDistributedByToken(TOKEN_ADDR),
+        liq.accumulatedFees(TOKEN_ADDR),
+        pm.accumulatedFees(TOKEN_ADDR),
         pm.accumulatedFees(ethers.ZeroAddress),
         vault.getSplits(),
         helper7702.getDelegatedImplementation(account),
@@ -182,20 +184,20 @@ async function refreshAll() {
     const gwei = feeData.gasPrice ? Number(ethers.formatUnits(feeData.gasPrice, "gwei")).toFixed(4) : "—";
     $("liveBlockText").textContent = `Block #${blockNum.toLocaleString("en-US")} · ${gwei} gwei`;
 
-    $("kpiBalance").textContent = `${Number(ethers.formatUnits(afBal, 6)).toLocaleString("en-US")} afUSD`;
+    $("kpiBalance").textContent = `${Number(ethers.formatUnits(usdcBal, 6)).toLocaleString("en-US")} USDC.e`;
     $("kpiEthBalance").textContent = `ETH: ${Number(ethers.formatEther(ethBal)).toFixed(5)} ETH`;
 
     if (limitState.enabled) {
       const lim = Number(ethers.formatUnits(limitState.limit, 6));
       const rem = Number(ethers.formatUnits(remLimit, 6));
       const pct = lim > 0 ? Math.max(0, Math.min(100, (rem / lim) * 100)) : 0;
-      $("kpiRemaining").textContent = `${rem.toLocaleString("en-US")} afUSD`;
+      $("kpiRemaining").textContent = `${rem.toLocaleString("en-US")} USDC.e`;
       $("kpiLimitBar").style.width = `${pct}%`;
-      $("kpiLimitMeta").textContent = `Cap: ${lim.toLocaleString("en-US")} afUSD · Whitelist: ${wlOn ? "ON" : "OFF"}`;
+      $("kpiLimitMeta").textContent = `Cap: ${lim.toLocaleString("en-US")} USDC.e · Whitelist: ${wlOn ? "ON" : "OFF"}`;
     } else {
       $("kpiRemaining").textContent = "UNLIMITED";
       $("kpiLimitBar").style.width = "100%";
-      $("kpiLimitMeta").textContent = "Daily spending limit disabled on this account";
+      $("kpiLimitMeta").textContent = "No daily spending cap active on this address";
     }
 
     const tIdx = Number(acctTier.tierIndex);
@@ -203,8 +205,8 @@ async function refreshAll() {
     $("kpiTierMeta").textContent = `Volume: $${Number(ethers.formatUnits(vol, 6)).toLocaleString("en-US")} · Swap ${(Number(acctTier.tier.swapFeeBps) / 100).toFixed(2)}% · Liq ${(Number(acctTier.tier.liquidityFeeBps) / 100).toFixed(2)}%`;
 
     const totalRev = Number(ethers.formatUnits(vDist + vPending + liqFee, 6));
-    $("kpiRevenue").textContent = `${totalRev.toFixed(4)} afUSD`;
-    $("kpiPendingRevenue").textContent = `Pending in Vault: ${Number(ethers.formatUnits(vPending, 6)).toFixed(4)} afUSD`;
+    $("kpiRevenue").textContent = `${totalRev.toFixed(4)} USDC.e`;
+    $("kpiPendingRevenue").textContent = `Pending in Vault: ${Number(ethers.formatUnits(vPending, 6)).toFixed(4)} USDC.e`;
 
     if (code.length > 2) {
       const checks = await Promise.all([
@@ -224,7 +226,7 @@ async function refreshAll() {
 
     $("eip7702Status").textContent = d7702.isDelegated
       ? `Active Delegation -> ${d7702.implementation}`
-      : "Standard ERC-7579 Proxy (no EIP-7702 delegation)";
+      : "Standard ERC-7579 Proxy / Contract (no EIP-7702 delegation)";
 
     $("tierTableBody").innerHTML = allTiers
       .map((tierRow, i) => {
@@ -239,16 +241,25 @@ async function refreshAll() {
       })
       .join("");
 
-    $("revVaultPending").textContent = `${ethers.formatUnits(vPending, 6)} afUSD`;
-    $("revLiqPending").textContent = `${ethers.formatUnits(liqFee, 6)} afUSD`;
-    $("revPmPending").textContent = `${ethers.formatUnits(pmAfFee, 6)} afUSD / ${ethers.formatEther(pmEthFee)} ETH`;
-    $("revLifetimeDist").textContent = `${ethers.formatUnits(vDist, 6)} afUSD`;
+    $("revVaultPending").textContent = `${ethers.formatUnits(vPending, 6)} USDC.e`;
+    $("revLiqPending").textContent = `${ethers.formatUnits(liqFee, 6)} USDC.e`;
+    $("revPmPending").textContent = `${ethers.formatUnits(pmUsdcFee, 6)} USDC.e / ${ethers.formatEther(pmEthFee)} ETH`;
+    $("revLifetimeDist").textContent = `${ethers.formatUnits(vDist, 6)} USDC.e`;
+
+    const segClasses = ["seg-treasury", "seg-gas", "seg-ops"];
+    $("splitBar").innerHTML = splits
+      .map((s, i) => {
+        const pct = (Number(s.shareBps) / 100).toFixed(0);
+        const label = splits.length === 1 ? `${pct}% Protocol Treasury` : `${pct}% Split #${i + 1}`;
+        return `<div class="split-seg ${segClasses[i % segClasses.length]}" style="width: ${pct}%">${label}</div>`;
+      })
+      .join("");
 
     $("splitsTableBody").innerHTML = splits
       .map(
         (s, i) => `<tr>
-        <td>${SPLIT_ROLES[i] || `Recipient #${i + 1}`}</td>
-        <td class="mono"><a target="_blank" rel="noreferrer" href="${INK_SEPOLIA.explorer}/address/${s.recipient}">${shortAddr(s.recipient)} ↗</a></td>
+        <td>${splits.length === 1 ? "Protocol Treasury" : `Recipient #${i + 1}`}</td>
+        <td class="mono"><a target="_blank" rel="noreferrer" href="${INK_MAINNET.explorer}/address/${s.recipient}">${shortAddr(s.recipient)} ↗</a></td>
         <td class="mono">${(Number(s.shareBps) / 100).toFixed(0)}%</td>
       </tr>`
       )
@@ -288,7 +299,7 @@ async function createLiveAccount() {
     const opInput = $("createOperator").value.trim();
     const operator = opInput && ethers.isAddress(opInput) ? opInput : walletAddress;
     const dailyLimit = $("createDailyLimit").value || "10000";
-    const saltStr = $("createSalt").value.trim() || `agentflow-ui-${Date.now()}`;
+    const saltStr = $("createSalt").value.trim() || `agentflow-ink-${Date.now()}`;
     const wlEnabled = $("createWhitelist").checked;
 
     const salt = ethers.id(saltStr);
@@ -312,8 +323,8 @@ async function createLiveAccount() {
             validAfter: now,
             validUntil: now + 86_400,
             actions: [
-              { target: C.AgentFlowSuperchainERC20, selector: "0xa9059cbb", maxUses: 40, valueLimit: 0n },
-              { target: C.AgentFlowSuperchainERC20, selector: "0x095ea7b3", maxUses: 10, valueLimit: 0n },
+              { target: TOKEN_ADDR, selector: "0xa9059cbb", maxUses: 40, valueLimit: 0n },
+              { target: TOKEN_ADDR, selector: "0x095ea7b3", maxUses: 10, valueLimit: 0n },
             ],
           },
         ],
@@ -324,8 +335,8 @@ async function createLiveAccount() {
       [
         {
           operator,
-          superchainBridge: INK_SEPOLIA.superchainBridge,
-          paymaster: C.InkPaymasterAdapter,
+          superchainBridge: INK_MAINNET.superchainBridge,
+          paymaster: INK_MAINNET.inkPublicPaymaster,
           maxSingleBridgeAmount: ethers.parseUnits(dailyLimit, 6),
         },
       ]
@@ -338,11 +349,15 @@ async function createLiveAccount() {
       [
         {
           whitelistEnabled: wlEnabled,
-          whitelistedTargets: [C.AgentFlowSuperchainERC20, INK_SEPOLIA.superchainBridge],
-          whitelistedRecipients: [C.AgentFlowRevenueVault, C.LiquidityGasExecutor, C.InkPaymasterAdapter],
+          whitelistedTargets: [TOKEN_ADDR, INK_MAINNET.superchainBridge],
+          whitelistedRecipients: [
+            C.AgentFlowRevenueVault,
+            C.LiquidityGasExecutor,
+            INK_MAINNET.inkPublicPaymaster,
+          ],
           tokenLimits: [
             {
-              token: C.AgentFlowSuperchainERC20,
+              token: TOKEN_ADDR,
               limit: ethers.parseUnits(dailyLimit, 6),
               periodDuration: 86_400,
             },
@@ -358,7 +373,7 @@ async function createLiveAccount() {
       ecdsaInit
     );
 
-    showBanner("Awaiting wallet signature — deploying 4-module ERC-7579 agent account...", "");
+    showBanner("Awaiting wallet signature — deploying 4-module ERC-7579 agent account on Ink Mainnet...", "");
     const tx = await factory.createAccount(
       salt,
       C.ECDSAValidator,
@@ -375,7 +390,7 @@ async function createLiveAccount() {
 
     $("accountInput").value = predicted;
     showBanner(
-      `Agent account deployed: <strong>${predicted}</strong> · <a target="_blank" href="${INK_SEPOLIA.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
+      `Agent account deployed on Ink Mainnet: <strong>${predicted}</strong> · <a target="_blank" href="${INK_MAINNET.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
       "ok"
     );
     await refreshAll();
@@ -395,17 +410,17 @@ async function runLiveRebalance() {
     if (!ethers.isAddress(dest)) throw new Error("Enter a valid destination 0x address.");
 
     const liq = new ethers.Contract(C.LiquidityGasExecutor, ABIS.LIQ, walletSigner);
-    showBanner("Awaiting wallet signature — executing rebalanceLiquidity()...", "");
+    showBanner("Awaiting wallet signature — executing rebalanceLiquidity() on Ink Mainnet...", "");
     const tx = await liq.rebalanceLiquidity(
       account,
-      C.AgentFlowSuperchainERC20,
+      TOKEN_ADDR,
       dest,
       ethers.parseUnits(amount, 6),
       { gasLimit: 500_000 }
     );
     await tx.wait(1);
     showBanner(
-      `Rebalance confirmed! <a target="_blank" href="${INK_SEPOLIA.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
+      `Rebalance confirmed! <a target="_blank" href="${INK_MAINNET.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
       "ok"
     );
     await refreshAll();
@@ -420,10 +435,10 @@ async function sweepExecutorFees() {
     if (!walletSigner) return;
     const liq = new ethers.Contract(C.LiquidityGasExecutor, ABIS.LIQ, walletSigner);
     showBanner("Awaiting wallet signature — sweeping Executor fees to RevenueVault...", "");
-    const tx = await liq.withdrawFees(C.AgentFlowSuperchainERC20, { gasLimit: 180_000 });
+    const tx = await liq.withdrawFees(TOKEN_ADDR, { gasLimit: 180_000 });
     await tx.wait(1);
     showBanner(
-      `Fees swept to RevenueVault! <a target="_blank" href="${INK_SEPOLIA.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
+      `Fees swept to RevenueVault! <a target="_blank" href="${INK_MAINNET.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
       "ok"
     );
     await refreshAll();
@@ -437,11 +452,11 @@ async function distributeRevenue() {
     if (!walletSigner) await connectWallet();
     if (!walletSigner) return;
     const vault = new ethers.Contract(C.AgentFlowRevenueVault, ABIS.VAULT, walletSigner);
-    showBanner("Awaiting wallet signature — distributing RevenueVault (70/20/10)...", "");
-    const tx = await vault.distribute(C.AgentFlowSuperchainERC20, { gasLimit: 250_000 });
+    showBanner("Awaiting wallet signature — distributing RevenueVault to Protocol Treasury...", "");
+    const tx = await vault.distribute(TOKEN_ADDR, { gasLimit: 250_000 });
     await tx.wait(1);
     showBanner(
-      `Revenue distributed (70/20/10)! <a target="_blank" href="${INK_SEPOLIA.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
+      `Revenue distributed to Treasury! <a target="_blank" href="${INK_MAINNET.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
       "ok"
     );
     await refreshAll();
@@ -456,7 +471,7 @@ function renderContractsTable() {
       ([name, addr]) => `<tr>
       <td><strong>${name}</strong></td>
       <td class="mono">${addr}</td>
-      <td><a target="_blank" rel="noreferrer" href="${INK_SEPOLIA.explorer}/address/${addr}#code">✓ Verified Source ↗</a></td>
+      <td><a target="_blank" rel="noreferrer" href="${INK_MAINNET.explorer}/address/${addr}#code">✓ Verified Source ↗</a></td>
     </tr>`
     )
     .join("");
@@ -474,8 +489,8 @@ document.querySelectorAll(".tab").forEach((btn) => {
 $("btnConnectWallet").addEventListener("click", connectWallet);
 $("btnSwitchInk").addEventListener("click", async () => {
   try {
-    await ensureInkSepoliaNetwork();
-    showBanner("MetaMask switched to Ink Sepolia (763373).", "ok");
+    await ensureInkMainnetNetwork();
+    showBanner("MetaMask switched to Ink Mainnet (57073).", "ok");
   } catch (e) {
     showBanner(`Network switch error: ${e.message}`, "err");
   }

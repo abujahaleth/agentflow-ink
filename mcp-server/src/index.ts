@@ -12,6 +12,11 @@ import { loadRuntime } from "./config";
 const runtime = loadRuntime();
 const { manifest, provider, signer } = runtime;
 const C = manifest.contracts;
+const DEFAULT_TOKEN =
+  manifest.chainId === 57073
+    ? "0xF1815bd50389c46847f0Bda824eC8da914045D14" // Bridged USDC.e on Ink Mainnet
+    : C.AgentFlowSuperchainERC20;
+const DEFAULT_PAYMASTER = manifest.canonicalInkPaymaster;
 
 const server = new Server(
   { name: "agentflow-ink-mcp", version: "1.0.0" },
@@ -234,7 +239,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
     if (name === "agentflow_get_account_info") {
       const account = requireAddress(args.account, "account");
-      const tokenAddr = args.token ? requireAddress(args.token, "token") : C.AgentFlowSuperchainERC20;
+      const tokenAddr = args.token ? requireAddress(args.token, "token") : DEFAULT_TOKEN;
 
       const tokenContract = new ethers.Contract(tokenAddr, AGENTFLOW_ABIS.ERC20, provider);
       const accountContract = new ethers.Contract(account, AGENTFLOW_ABIS.ACCOUNT, provider);
@@ -333,7 +338,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     }
 
     if (name === "agentflow_get_revenue_stats") {
-      const tokenAddr = args.token ? requireAddress(args.token, "token") : C.AgentFlowSuperchainERC20;
+      const tokenAddr = args.token ? requireAddress(args.token, "token") : DEFAULT_TOKEN;
       const tokenContract = new ethers.Contract(tokenAddr, AGENTFLOW_ABIS.ERC20, provider);
       const vault = new ethers.Contract(C.AgentFlowRevenueVault, AGENTFLOW_ABIS.REVENUE_VAULT, provider);
       const liqExec = new ethers.Contract(
@@ -427,7 +432,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const sessionKey = args.sessionKeyAddress
         ? requireAddress(args.sessionKeyAddress, "sessionKeyAddress")
         : ethers.Wallet.createRandom().address;
-      const tokenAddr = args.token ? requireAddress(args.token, "token") : C.AgentFlowSuperchainERC20;
+      const tokenAddr = args.token ? requireAddress(args.token, "token") : DEFAULT_TOKEN;
       const dailyLimitAmount = String(args.dailyLimitAmount || "10000");
       const whitelistEnabled = Boolean(args.whitelistEnabled);
       const whitelistedRecipients: string[] = Array.isArray(args.whitelistedRecipients)
@@ -471,7 +476,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           {
             operator,
             superchainBridge: manifest.canonicalSuperchainBridge,
-            paymaster: C.InkPaymasterAdapter,
+            paymaster: DEFAULT_PAYMASTER,
             maxSingleBridgeAmount: ethers.parseUnits(dailyLimitAmount, 6),
           },
         ]
@@ -494,7 +499,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
               ...whitelistedRecipients,
               C.AgentFlowRevenueVault,
               C.LiquidityGasExecutor,
-              C.InkPaymasterAdapter,
+              DEFAULT_PAYMASTER,
             ],
             tokenLimits: [
               {
@@ -545,7 +550,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const w = requireSigner();
       const account = requireAddress(args.account, "account");
       const destination = requireAddress(args.destination, "destination");
-      const tokenAddr = args.token ? requireAddress(args.token, "token") : C.AgentFlowSuperchainERC20;
+      const tokenAddr = args.token ? requireAddress(args.token, "token") : DEFAULT_TOKEN;
       const decimals = typeof args.decimals === "number" ? args.decimals : 6;
       const amount = String(args.amount);
 
@@ -643,7 +648,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const w = requireSigner();
       const account = requireAddress(args.account, "account");
       const recipient = requireAddress(args.recipient, "recipient");
-      const tokenAddr = args.token ? requireAddress(args.token, "token") : C.AgentFlowSuperchainERC20;
+      const tokenAddr = args.token ? requireAddress(args.token, "token") : DEFAULT_TOKEN;
       const decimals = typeof args.decimals === "number" ? args.decimals : 6;
       const destinationChainId = Number(args.destinationChainId);
 
@@ -673,7 +678,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
     if (name === "agentflow_distribute_revenue") {
       const w = requireSigner();
-      const tokenAddr = args.token ? requireAddress(args.token, "token") : C.AgentFlowSuperchainERC20;
+      const tokenAddr = args.token ? requireAddress(args.token, "token") : DEFAULT_TOKEN;
       const liqExec = new ethers.Contract(C.LiquidityGasExecutor, AGENTFLOW_ABIS.LIQUIDITY_EXECUTOR, w);
       const paymaster = new ethers.Contract(C.InkPaymasterAdapter, AGENTFLOW_ABIS.PAYMASTER, w);
       const vault = new ethers.Contract(C.AgentFlowRevenueVault, AGENTFLOW_ABIS.REVENUE_VAULT, w);

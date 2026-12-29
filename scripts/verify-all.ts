@@ -2,7 +2,7 @@ import * as fs from "fs";
 import * as path from "path";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const BASE_URL = "https://explorer-sepolia.inkonchain.com/api/v2";
+let BASE_URL = "https://explorer-sepolia.inkonchain.com/api/v2";
 
 function loadExactBuildInfo(sourcePath: string, contractName: string): { solcLongVersion: string; input: any } {
   const dbgPath = path.join(
@@ -83,12 +83,15 @@ async function verifyViaBlockscoutV2(
 }
 
 async function main() {
-  const manifestPath = path.join(__dirname, "..", "deployments", "inkSepolia-763373.json");
+  const targetNet = process.env.VERIFY_NETWORK || "inkSepolia";
+  const chainId = targetNet === "inkMainnet" ? 57073 : 763373;
+  const manifestPath = path.join(__dirname, "..", "deployments", `${targetNet}-${chainId}.json`);
   const m = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  BASE_URL = `${m.explorerBase}/api/v2`;
   const c = m.contracts;
 
   console.log("=========================================================================");
-  console.log("  Ink Sepolia Blockscout v2 Exact Build-Info Verification (13 Contracts)");
+  console.log(`  ${targetNet} (${chainId}) Blockscout v2 Verification (13 Contracts)`);
   console.log("=========================================================================\n");
 
   const targets: [string, string, string, string][] = [

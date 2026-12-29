@@ -40,8 +40,8 @@ export interface AgentFlowRuntime {
 }
 
 export function loadRuntime(): AgentFlowRuntime {
-  const targetNetwork = process.env.AGENTFLOW_NETWORK || "inkSepolia";
-  const chainId = targetNetwork === "inkMainnet" ? 57073 : 763373;
+  const targetNetwork = process.env.AGENTFLOW_NETWORK || "inkMainnet";
+  const chainId = targetNetwork === "inkSepolia" ? 763373 : 57073;
   const manifestPath = path.resolve(
     __dirname,
     "..",
@@ -56,9 +56,9 @@ export function loadRuntime(): AgentFlowRuntime {
 
   const manifest: DeployedManifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   const rpcUrl =
-    targetNetwork === "inkMainnet"
-      ? process.env.INK_MAINNET_RPC_URL || "https://rpc-qnd.inkonchain.com"
-      : process.env.INK_SEPOLIA_RPC_URL || "https://rpc-qnd-sepolia.inkonchain.com";
+    targetNetwork === "inkSepolia"
+      ? process.env.INK_SEPOLIA_RPC_URL || "https://rpc-qnd-sepolia.inkonchain.com"
+      : process.env.INK_MAINNET_RPC_URL || "https://rpc-gel.inkonchain.com";
 
   const provider = new ethers.JsonRpcProvider(rpcUrl);
   const pk = process.env.OPERATOR_PRIVATE_KEY || process.env.DEPLOYER_PRIVATE_KEY;

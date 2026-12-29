@@ -63,17 +63,19 @@ async function main() {
   const VAULT_FEE_BPS = Number(process.env.PROTOCOL_VAULT_FEE_BPS || "5");   // 0.05% Yield deposits
 
   // 1. Central Revenue Vault & Volume Fee Tier Manager
-  const revenueVault = await deployContract(
-    "AgentFlowRevenueVault",
-    [
-      [
+  const sameTreasury =
+    PROTOCOL_TREASURY.toLowerCase() === GAS_RESERVE_WALLET.toLowerCase() &&
+    PROTOCOL_TREASURY.toLowerCase() === OPS_WALLET.toLowerCase();
+
+  const revenueSplits = sameTreasury
+    ? [{ recipient: PROTOCOL_TREASURY, shareBps: 10000 }]
+    : [
         { recipient: PROTOCOL_TREASURY, shareBps: 7000 },
         { recipient: GAS_RESERVE_WALLET, shareBps: 2000 },
         { recipient: OPS_WALLET, shareBps: 1000 },
-      ],
-    ],
-    isLocal
-  );
+      ];
+
+  const revenueVault = await deployContract("AgentFlowRevenueVault", [revenueSplits], isLocal);
   const revenueVaultAddr = await revenueVault.getAddress();
 
   const feeTierManager = await deployContract("AgentFlowFeeTierManager", [], isLocal);
@@ -155,11 +157,7 @@ async function main() {
       tier2_whaleBot: { minVolumeUsd: 500_000, swapBps: 2, vaultBps: 1, liquidityBps: 1 },
       paymasterProtocolFeeBps: DEFAULT_FEE_BPS,
       maxSponsoredGasWei: "0.005 ETH",
-      revenueSplit: {
-        treasury: { address: PROTOCOL_TREASURY, bps: 7000 },
-        gasReserve: { address: GAS_RESERVE_WALLET, bps: 2000 },
-        ops: { address: OPS_WALLET, bps: 1000 },
-      },
+      revenueSplits,
     },
     contracts: {
       AgentFlowRevenueVault: revenueVaultAddr,
