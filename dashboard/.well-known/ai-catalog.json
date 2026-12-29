@@ -11,7 +11,7 @@
       "displayName": "AgentFlow Ink MCP Server",
       "type": "application/mcp-server-card+json",
       "url": "https://agentflow-ink.vercel.app/.well-known/mcp-server-card.json",
-      "description": "Live Ink Mainnet (57073) multi-DEX swap aggregator (Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3, Curve & InkySwap), 1-click Native ETH & ERC-20 swap calldata builder (0.08% -> 0.02% tiered fees), live Ink token prices, and ERC-7579/EIP-7702 modular smart accounts with SmartSessions & SpendingLimitHook guardrails."
+      "description": "Multi-chain live DEX swap aggregator across Ink (57073), Base (8453), Arbitrum (42161) & Optimism (10) with 1-click Native ETH & ERC-20 swap calldata builder (0.08% -> 0.02% tiered fees), live token prices, and ERC-7579/EIP-7702 modular smart accounts with SmartSessions & SpendingLimitHook guardrails."
     }
   ]
 }

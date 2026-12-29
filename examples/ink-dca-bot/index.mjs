@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 /**
- * AgentFlow — Autonomous Ink Mainnet (57073) Multi-DEX DCA & Guarded Swap Bot
+ * AgentFlow — Autonomous Multi-Chain EVM DCA & Guarded Swap Bot (v1.3.0)
  *
- * Aggregates Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3, Curve & InkySwap
- * via the AgentFlow Remote MCP / KyberSwap MetaAggregationRouterV2 with automatic
- * volume-tiered protocol fee routing (0.08% -> 0.02%) to AgentFlowRevenueVault.
+ * Supported Chains ($0 Deploy, Audited KyberSwap Multi-DEX Aggregation):
+ *   --chain ink       (Ink Mainnet — 57073, default)
+ *   --chain base      (Base — 8453)
+ *   --chain arbitrum  (Arbitrum One — 42161)
+ *   --chain optimism  (OP Mainnet — 10)
  *
  * Usage:
- *   Dry-run quote (safe default, $0 gas):
- *     node examples/ink-dca-bot/index.mjs --in USDC --out WETH --amount 50
+ *   Safe dry-run quote ($0 gas):
+ *     node examples/ink-dca-bot/index.mjs --chain base --in ETH --out USDC --amount 0.05
+ *     node examples/ink-dca-bot/index.mjs --chain arbitrum --in USDC --out WBTC --amount 100
  *
  *   Live execution (requires OPERATOR_PRIVATE_KEY in .env):
- *     node examples/ink-dca-bot/index.mjs --in USDC --out WETH --amount 50 --slippage 50 --execute
+ *     node examples/ink-dca-bot/index.mjs --chain base --in USDC --out ETH --amount 25 --execute
  */
 
 import { ethers } from "ethers";
@@ -23,8 +26,29 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, "..", "..", ".env") });
 
 const MCP_ENDPOINT = process.env.AGENTFLOW_MCP_URL || "https://agentflow-ink.vercel.app/api/mcp";
-const INK_RPC = process.env.INK_MAINNET_RPC_URL || "https://rpc-gel.inkonchain.com";
-const EXPLORER = "https://explorer.inkonchain.com";
+
+const CHAIN_META = {
+  ink: {
+    name: "Ink Mainnet (57073)",
+    rpc: process.env.INK_MAINNET_RPC_URL || "https://rpc-gel.inkonchain.com",
+    explorer: "https://explorer.inkonchain.com",
+  },
+  base: {
+    name: "Base (8453)",
+    rpc: process.env.BASE_RPC_URL || "https://mainnet.base.org",
+    explorer: "https://basescan.org",
+  },
+  arbitrum: {
+    name: "Arbitrum One (42161)",
+    rpc: process.env.ARBITRUM_RPC_URL || "https://arb1.arbitrum.io/rpc",
+    explorer: "https://arbiscan.io",
+  },
+  optimism: {
+    name: "OP Mainnet (10)",
+    rpc: process.env.OPTIMISM_RPC_URL || "https://mainnet.optimism.io",
+    explorer: "https://optimistic.etherscan.io",
+  },
+};
 
 function getArg(flag, fallback = null) {
   const idx = process.argv.indexOf(flag);
@@ -51,28 +75,34 @@ async function callMcp(toolName, args) {
 }
 
 async function main() {
+  const chain = String(getArg("--chain", "ink")).toLowerCase();
+  const meta = CHAIN_META[chain];
+  if (!meta) throw new Error(`Unsupported --chain '${chain}'. Use: ink, base, arbitrum, optimism`);
+
   const tokenIn = String(getArg("--in", "USDC"));
-  const tokenOut = String(getArg("--out", "WETH"));
+  const tokenOut = String(getArg("--out", "ETH"));
   const amountIn = String(getArg("--amount", "50"));
   const slippageBps = Number(getArg("--slippage", "50"));
   const execute = process.argv.includes("--execute");
   const maxDailyUsd = Number(getArg("--max-usd", "500"));
 
   const pk = process.env.OPERATOR_PRIVATE_KEY || process.env.DEPLOYER_PRIVATE_KEY;
-  const provider = new ethers.JsonRpcProvider(INK_RPC);
+  const provider = new ethers.JsonRpcProvider(meta.rpc);
   const wallet = pk && pk.startsWith("0x") ? new ethers.Wallet(pk, provider) : null;
   const sender = String(getArg("--sender", wallet?.address || "0xD265F4825Ed20E4eEA24317a8Bc33075948E2698"));
 
   console.log("=========================================================================");
-  console.log("  AGENTFLOW — AUTONOMOUS INK MAINNET (57073) MULTI-DEX DCA BOT");
+  console.log(`  AGENTFLOW — MULTI-CHAIN AUTONOMOUS DCA BOT (${meta.name})`);
   console.log("=========================================================================");
   console.log(`Mode       : ${execute ? "LIVE EXECUTION" : "DRY-RUN (Safe Simulation)"}`);
+  console.log(`Chain      : ${meta.name}`);
   console.log(`Pair       : ${amountIn} ${tokenIn} -> ${tokenOut}`);
   console.log(`Sender     : ${sender}`);
   console.log(`Guardrail  : Max Single Order $${maxDailyUsd} · Slippage ${(slippageBps / 100).toFixed(2)}%`);
   console.log(`MCP Server : ${MCP_ENDPOINT}\n`);
 
   const quote = await callMcp("agentflow_quote_dex_swap", {
+    chain,
     tokenIn,
     tokenOut,
     amountIn,
@@ -84,7 +114,7 @@ async function main() {
   console.log(`  Output     : ${quote.tokenOut.amount} ${quote.tokenOut.symbol} (~$${quote.tokenOut.usd})`);
   console.log(`  Rate       : ${quote.effectiveRate}`);
   console.log(`  DEX Routes : ${quote.dexRoutes.join(" + ")}`);
-  console.log(`  Fee Tier   : ${quote.agentflowFee.feePercent} ($${quote.agentflowFee.feeUsd}) -> RevenueVault`);
+  console.log(`  Fee Tier   : ${quote.agentflowFee.feePercent} ($${quote.agentflowFee.feeUsd}) -> ${quote.agentflowFee.feeReceiverLabel}`);
   console.log(`  vs MetaMask: +$${quote.agentflowFee.savingsVsMetaMaskUsd} saved\n`);
 
   if (quote.tokenIn.usd > maxDailyUsd) {
@@ -94,7 +124,7 @@ async function main() {
   }
 
   if (!execute) {
-    console.log("[DRY-RUN COMPLETE] Pass --execute (with OPERATOR_PRIVATE_KEY in .env) to broadcast on Ink Mainnet.");
+    console.log(`[DRY-RUN COMPLETE] Pass --execute (with OPERATOR_PRIVATE_KEY in .env) to broadcast on ${meta.name}.`);
     return;
   }
 
@@ -104,6 +134,7 @@ async function main() {
 
   console.log("[BUILDING SWAP CALLDATA via AgentFlow MCP...]");
   const built = await callMcp("agentflow_build_swap_tx", {
+    chain,
     tokenIn,
     tokenOut,
     amountIn,
@@ -121,7 +152,7 @@ async function main() {
     const ethBal = await provider.getBalance(wallet.address);
     if (ethBal < amountRaw) {
       throw new Error(
-        `Insufficient Native ETH balance. Need ${amountIn} ETH, have ${ethers.formatEther(ethBal)} ETH`
+        `Insufficient Native ETH balance on ${meta.name}. Need ${amountIn} ETH, have ${ethers.formatEther(ethBal)} ETH`
       );
     }
   } else {
@@ -147,11 +178,11 @@ async function main() {
       console.log(`Approving ${amountIn} ${built.tokenIn.symbol} to ${router}...`);
       const approveTx = await erc20.approve(router, amountRaw);
       await approveTx.wait(1);
-      console.log(`  Approve Tx: ${EXPLORER}/tx/${approveTx.hash}`);
+      console.log(`  Approve Tx: ${meta.explorer}/tx/${approveTx.hash}`);
     }
   }
 
-  console.log(`Executing live swap on Ink Mainnet via [${built.dexRoutes.join(" + ")}]...`);
+  console.log(`Executing live swap on ${meta.name} via [${built.dexRoutes.join(" + ")}]...`);
   const swapTx = await wallet.sendTransaction({
     to: router,
     data: swapStep.data,
@@ -159,9 +190,9 @@ async function main() {
   });
   const receipt = await swapTx.wait(1);
 
-  console.log("\n[SUCCESS] Ink Mainnet Swap Confirmed!");
+  console.log(`\n[SUCCESS] ${meta.name} Swap Confirmed!`);
   console.log(`  Block      : #${receipt.blockNumber}`);
-  console.log(`  Tx Hash    : ${EXPLORER}/tx/${swapTx.hash}`);
+  console.log(`  Tx Hash    : ${meta.explorer}/tx/${swapTx.hash}`);
 }
 
 main().catch((err) => {

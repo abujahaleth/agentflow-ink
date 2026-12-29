@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgentFlow — Ink Mainnet ERC-7579 Autonomous Agent Control Center</title>
+  <title>AgentFlow — Multi-Chain Swap &amp; Ink ERC-7579 Agent Control Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -18,10 +18,10 @@
       <div class="logo-mark">AF</div>
       <div>
         <div class="brand-title">
-          AgentFlow <span class="badge-live">Ink Mainnet · 57073</span>
+          AgentFlow <span class="badge-live">Ink · Base · Arbitrum · OP</span>
         </div>
         <div class="brand-sub">
-          ERC-7579 Modular Smart Account Infrastructure for Autonomous AI Agents · 13/13 Blockscout Verified
+          Multi-Chain DEX Swap Aggregator (0.08%) &amp; ERC-7579 AI Agent Accounts · 13/13 Verified on Ink Mainnet
         </div>
       </div>
     </div>
@@ -89,7 +89,7 @@
     <!-- Navigation Tabs -->
     <nav class="tabs">
       <button class="tab active" data-tab="tab-agent">1. Agent Setup &amp; Guardrails</button>
-      <button class="tab" data-tab="tab-trade">2. Live Ink Swap &amp; Rebalance</button>
+      <button class="tab" data-tab="tab-trade">2. Multi-Chain Live Swap &amp; Rebalance</button>
       <button class="tab" data-tab="tab-revenue">3. Protocol Revenue Vault</button>
       <button class="tab" data-tab="tab-contracts">4. Verified Mainnet Contracts &amp; MCP</button>
     </nav>
@@ -153,38 +153,31 @@
       </div>
     </section>
 
-    <!-- TAB 2: Live Multi-DEX Swap & Autonomous Rebalance -->
+    <!-- TAB 2: Live Multi-Chain DEX Swap & Autonomous Rebalance -->
     <section class="tab-panel" id="tab-trade">
       <div class="two-col">
         <div class="card">
-          <h3>Live Ink Mainnet Multi-DEX Swap</h3>
+          <h3>Multi-Chain Live DEX Swap (0.08% Fee)</h3>
           <p class="muted">
-            Aggregates live Ink Mainnet liquidity across Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3 &amp; InkySwap with automatic tiered fee routing (0.08% → 0.02% vs MetaMask 0.875%).
+            1-click Native ETH &amp; ERC-20 multi-DEX swaps across Ink, Base, Arbitrum &amp; Optimism — 10x cheaper than MetaMask (0.875%) with automatic MetaMask network switching.
           </p>
+          <div class="field" style="margin-bottom: 0.75rem;">
+            <label>Swap Network</label>
+            <select id="swapChain" class="mono-input">
+              <option value="ink" selected>Ink Mainnet (57073) — Uniswap V4 · Aero · Velodrome</option>
+              <option value="base">Base (8453) — $859M/day · Aerodrome · Uniswap</option>
+              <option value="arbitrum">Arbitrum One (42161) — $105M/day · Uniswap · Camelot</option>
+              <option value="optimism">OP Mainnet (10) — Velodrome · Uniswap</option>
+            </select>
+          </div>
           <div class="form-grid">
             <div class="field">
               <label>Pay Token <span id="swapPayBal" class="muted" style="float:right;"></span></label>
-              <select id="swapTokenIn" class="mono-input">
-                <option value="ETH">ETH (Native Ether — 1-Click)</option>
-                <option value="USDC" selected>USDC (Native Circle)</option>
-                <option value="USDC.e">USDC.e (Bridged)</option>
-                <option value="USDT0">USD₮0 (Tether Omnichain)</option>
-                <option value="USDG">USDG (Global Dollar)</option>
-                <option value="WETH">WETH (Wrapped Ether)</option>
-                <option value="kBTC">kBTC (Kraken Wrapped BTC)</option>
-              </select>
+              <select id="swapTokenIn" class="mono-input"></select>
             </div>
             <div class="field">
               <label>Receive Token</label>
-              <select id="swapTokenOut" class="mono-input">
-                <option value="ETH" selected>ETH (Native Ether)</option>
-                <option value="WETH">WETH (Wrapped Ether)</option>
-                <option value="USDC">USDC (Native Circle)</option>
-                <option value="USDC.e">USDC.e (Bridged)</option>
-                <option value="USDT0">USD₮0 (Tether Omnichain)</option>
-                <option value="kBTC">kBTC (Kraken Wrapped BTC)</option>
-                <option value="USDG">USDG (Global Dollar)</option>
-              </select>
+              <select id="swapTokenOut" class="mono-input"></select>
             </div>
             <div class="field">
               <label>Input Amount</label>
@@ -205,15 +198,15 @@
             </div>
           </div>
           <div class="quote-result" id="quoteResult">
-            <div><span>Expected Output:</span> <strong id="qOut">Fetching live Ink quote...</strong></div>
+            <div><span>Expected Output:</span> <strong id="qOut">Fetching live quote...</strong></div>
             <div><span>Effective Price:</span> <strong id="qRate">—</strong></div>
-            <div><span>Active Ink DEX Routes:</span> <strong id="qRoutes">—</strong></div>
+            <div><span>Active DEX Routes:</span> <strong id="qRoutes">—</strong></div>
             <div><span>AgentFlow Tiered Fee:</span> <strong id="qFee">—</strong></div>
             <div class="savings-line"><span>Savings vs. MetaMask Swap (0.875%):</span> <strong id="qSavings">—</strong></div>
           </div>
           <div class="btn-row" style="margin-top: 0.85rem;">
             <button class="btn btn-secondary" id="btnRefreshQuote">Refresh Live Quote</button>
-            <button class="btn btn-primary" id="btnExecuteSwap">Execute Live Swap on Ink</button>
+            <button class="btn btn-primary" id="btnExecuteSwap">Execute Live Swap</button>
           </div>
         </div>
 

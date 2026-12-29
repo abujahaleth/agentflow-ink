@@ -38,6 +38,127 @@ const INK_MAINNET = {
   },
 };
 
+const SWAP_CHAINS = {
+  ink: {
+    key: "ink",
+    chainId: 57073,
+    chainIdHex: "0xdef1",
+    name: "Ink",
+    rpcUrls: ["https://rpc-gel.inkonchain.com", "https://rpc-qnd.inkonchain.com"],
+    explorer: "https://explorer.inkonchain.com",
+    tokens: [
+      { value: "ETH", label: "ETH (Native Ether — 1-Click)", address: ethers.ZeroAddress, decimals: 18, isNative: true },
+      { value: "USDC", label: "USDC (Native Circle)", address: "0x2D270e6886d130D724215A266106e6832161EAEd", decimals: 6 },
+      { value: "USDC.e", label: "USDC.e (Bridged)", address: "0xF1815bd50389c46847f0Bda824eC8da914045D14", decimals: 6 },
+      { value: "USDT0", label: "USD₮0 (Tether Omnichain)", address: "0x0200C29006150606B650577BBE7B6248F58470c1", decimals: 6 },
+      { value: "USDG", label: "USDG (Global Dollar)", address: "0xe343167631d89B6Ffc58B88d6b7fB0228795491D", decimals: 6 },
+      { value: "WETH", label: "WETH (Wrapped Ether)", address: "0x4200000000000000000000000000000000000006", decimals: 18 },
+      { value: "kBTC", label: "kBTC (Kraken Wrapped BTC)", address: "0x73E0C0d45E048D25Fc26Fa3159b0aA04BfA4Db98", decimals: 8 },
+    ],
+  },
+  base: {
+    key: "base",
+    chainId: 8453,
+    chainIdHex: "0x2105",
+    name: "Base",
+    rpcUrls: ["https://mainnet.base.org"],
+    explorer: "https://basescan.org",
+    tokens: [
+      { value: "ETH", label: "ETH (Native Ether — 1-Click)", address: ethers.ZeroAddress, decimals: 18, isNative: true },
+      { value: "USDC", label: "USDC (Native Circle)", address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", decimals: 6 },
+      { value: "USDT", label: "USDT (Bridged Tether)", address: "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2", decimals: 6 },
+      { value: "WETH", label: "WETH (Wrapped Ether)", address: "0x4200000000000000000000000000000000000006", decimals: 18 },
+      { value: "cbBTC", label: "cbBTC (Coinbase Wrapped BTC)", address: "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf", decimals: 8 },
+      { value: "AERO", label: "AERO (Aerodrome)", address: "0x940181a94A35A4569E4529A3CDfB74e38FD98631", decimals: 18 },
+    ],
+  },
+  arbitrum: {
+    key: "arbitrum",
+    chainId: 42161,
+    chainIdHex: "0xa4b1",
+    name: "Arbitrum One",
+    rpcUrls: ["https://arb1.arbitrum.io/rpc"],
+    explorer: "https://arbiscan.io",
+    tokens: [
+      { value: "ETH", label: "ETH (Native Ether — 1-Click)", address: ethers.ZeroAddress, decimals: 18, isNative: true },
+      { value: "USDC", label: "USDC (Native Circle)", address: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", decimals: 6 },
+      { value: "USDT", label: "USDT (Tether USD)", address: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9", decimals: 6 },
+      { value: "WETH", label: "WETH (Wrapped Ether)", address: "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", decimals: 18 },
+      { value: "WBTC", label: "WBTC (Wrapped BTC)", address: "0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f", decimals: 8 },
+      { value: "ARB", label: "ARB (Arbitrum)", address: "0x912CE59144191C1204E64559FE8253a0e49E6548", decimals: 18 },
+    ],
+  },
+  optimism: {
+    key: "optimism",
+    chainId: 10,
+    chainIdHex: "0xa",
+    name: "OP Mainnet",
+    rpcUrls: ["https://mainnet.optimism.io"],
+    explorer: "https://optimistic.etherscan.io",
+    tokens: [
+      { value: "ETH", label: "ETH (Native Ether — 1-Click)", address: ethers.ZeroAddress, decimals: 18, isNative: true },
+      { value: "USDC", label: "USDC (Native Circle)", address: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", decimals: 6 },
+      { value: "USDT", label: "USDT (Tether USD)", address: "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58", decimals: 6 },
+      { value: "WETH", label: "WETH (Wrapped Ether)", address: "0x4200000000000000000000000000000000000006", decimals: 18 },
+      { value: "WBTC", label: "WBTC (Wrapped BTC)", address: "0x68f180fcCe6836688e9084f035309E29Bf0A2095", decimals: 8 },
+      { value: "OP", label: "OP (Optimism)", address: "0x4200000000000000000000000000000000000042", decimals: 18 },
+    ],
+  },
+};
+
+const chainProviders = {};
+function getChainProvider(chainKey) {
+  if (chainKey === "ink") return readProvider;
+  if (!chainProviders[chainKey]) {
+    chainProviders[chainKey] = new ethers.JsonRpcProvider(SWAP_CHAINS[chainKey].rpcUrls[0]);
+  }
+  return chainProviders[chainKey];
+}
+
+function getSelectedSwapChain() {
+  const key = $("swapChain")?.value || "ink";
+  return SWAP_CHAINS[key] || SWAP_CHAINS.ink;
+}
+
+function populateSwapTokenDropdowns() {
+  const cfg = getSelectedSwapChain();
+  const inEl = $("swapTokenIn");
+  const outEl = $("swapTokenOut");
+  if (!inEl || !outEl) return;
+  const opts = cfg.tokens.map((t) => `<option value="${t.value}">${t.label}</option>`).join("");
+  inEl.innerHTML = opts;
+  outEl.innerHTML = opts;
+  inEl.value = "USDC";
+  outEl.value = "ETH";
+}
+
+async function ensureSwapChainNetwork(cfg) {
+  if (!window.ethereum) throw new Error("MetaMask not detected.");
+  try {
+    await window.ethereum.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: cfg.chainIdHex }],
+    });
+  } catch (err) {
+    if (err?.code === 4902) {
+      await window.ethereum.request({
+        method: "wallet_addEthereumChain",
+        params: [
+          {
+            chainId: cfg.chainIdHex,
+            chainName: cfg.name,
+            nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+            rpcUrls: cfg.rpcUrls,
+            blockExplorerUrls: [cfg.explorer],
+          },
+        ],
+      });
+    } else {
+      throw err;
+    }
+  }
+}
+
 const C = INK_MAINNET.contracts;
 const TOKEN_ADDR = INK_MAINNET.usdc;
 const readProvider = new ethers.JsonRpcProvider(INK_MAINNET.rpcUrls[0]);
@@ -154,16 +275,18 @@ async function updatePayTokenBalance() {
     el.textContent = "";
     return;
   }
+  const cfg = getSelectedSwapChain();
   const sym = $("swapTokenIn")?.value || "USDC";
-  const tok = INK_MAINNET.tokens[sym];
+  const tok = cfg.tokens.find((t) => t.value === sym);
   if (!tok) return;
   try {
+    const prov = getChainProvider(cfg.key);
     const raw = tok.isNative
-      ? await readProvider.getBalance(owner)
-      : await new ethers.Contract(tok.address, ABIS.ERC20, readProvider).balanceOf(owner);
+      ? await prov.getBalance(owner)
+      : await new ethers.Contract(tok.address, ABIS.ERC20, prov).balanceOf(owner);
     const val = Number(ethers.formatUnits(raw, tok.decimals));
     const fmt = tok.decimals >= 8 ? val.toFixed(5) : val.toFixed(2);
-    el.textContent = `Bal: ${fmt} ${tok.symbol}`;
+    el.textContent = `Bal (${cfg.name}): ${fmt} ${tok.value}`;
   } catch {
     el.textContent = "";
   }
@@ -367,6 +490,7 @@ async function callMcpTool(toolName, args) {
 
 let quoteTimer = null;
 async function updateQuote() {
+  const cfg = getSelectedSwapChain();
   const tokenIn = $("swapTokenIn")?.value;
   const tokenOut = $("swapTokenOut")?.value;
   const amountIn = ($("swapAmountIn")?.value || "").trim();
@@ -382,9 +506,10 @@ async function updateQuote() {
     return;
   }
 
-  $("qOut").textContent = "Fetching live Ink DEX quote...";
+  $("qOut").textContent = `Fetching live ${cfg.name} DEX quote...`;
   try {
     const q = await callMcpTool("agentflow_quote_dex_swap", {
+      chain: cfg.key,
       tokenIn,
       tokenOut,
       amountIn,
@@ -394,8 +519,8 @@ async function updateQuote() {
     const outStr = outNum >= 1 ? outNum.toFixed(4) : outNum.toFixed(6);
     $("qOut").textContent = `${outStr} ${q.tokenOut.symbol} (~$${q.tokenOut.usd.toFixed(2)})`;
     $("qRate").textContent = q.effectiveRate;
-    $("qRoutes").textContent = (q.dexRoutes || []).join(" + ") || "Ink Aggregated";
-    $("qFee").textContent = `${q.agentflowFee.feePercent} ($${q.agentflowFee.feeUsd.toFixed(4)}) -> RevenueVault`;
+    $("qRoutes").textContent = (q.dexRoutes || []).join(" + ") || `${cfg.name} Aggregated`;
+    $("qFee").textContent = `${q.agentflowFee.feePercent} ($${q.agentflowFee.feeUsd.toFixed(4)}) -> ${q.agentflowFee.feeReceiverLabel}`;
     $("qSavings").textContent = `+$${q.agentflowFee.savingsVsMetaMaskUsd.toFixed(2)} saved (10x+ cheaper)`;
   } catch (err) {
     $("qOut").textContent = `Quote error: ${err.message}`;
@@ -405,8 +530,14 @@ async function updateQuote() {
 
 async function executeLiveSwap() {
   try {
-    if (!walletSigner) await connectWallet();
-    if (!walletSigner) return;
+    const cfg = getSelectedSwapChain();
+    if (!window.ethereum) throw new Error("MetaMask not detected.");
+    await ensureSwapChainNetwork(cfg);
+    const browserProvider = new ethers.BrowserProvider(window.ethereum);
+    const swapSigner = await browserProvider.getSigner();
+    walletSigner = swapSigner;
+    walletAddress = await swapSigner.getAddress();
+    $("btnConnectWallet").textContent = shortAddr(walletAddress);
 
     const tokenIn = $("swapTokenIn").value;
     const tokenOut = $("swapTokenOut").value;
@@ -416,8 +547,9 @@ async function executeLiveSwap() {
     if (tokenIn === tokenOut) throw new Error("Select two different tokens to swap.");
     if (!amountIn || Number(amountIn) <= 0) throw new Error("Enter a valid positive amount.");
 
-    showBanner("Building optimal Ink Mainnet multi-DEX route via AgentFlow MCP...", "");
+    showBanner(`Building optimal ${cfg.name} multi-DEX route via AgentFlow MCP...`, "");
     const built = await callMcpTool("agentflow_build_swap_tx", {
+      chain: cfg.key,
       tokenIn,
       tokenOut,
       amountIn,
@@ -430,14 +562,15 @@ async function executeLiveSwap() {
     const router = swapStep.to;
     const amountRaw = BigInt(built.tokenIn.amountRaw);
     const txValue = BigInt(swapStep.value || "0");
+    const prov = getChainProvider(cfg.key);
 
     if (built.tokenIn.isNative) {
-      const ethBal = await readProvider.getBalance(walletAddress);
+      const ethBal = await prov.getBalance(walletAddress);
       if (ethBal < amountRaw) {
-        throw new Error(`Insufficient Native ETH balance on Ink Mainnet.`);
+        throw new Error(`Insufficient Native ETH balance on ${cfg.name}.`);
       }
       showBanner(
-        `1-Click Native ETH Swap: Awaiting MetaMask signature (${amountIn} ETH -> ${built.tokenOut.symbol}) via ${(built.dexRoutes || []).join(" + ")}...`,
+        `1-Click Native ETH Swap (${cfg.name}): Awaiting MetaMask signature (${amountIn} ETH -> ${built.tokenOut.symbol})...`,
         ""
       );
     } else {
@@ -448,28 +581,28 @@ async function executeLiveSwap() {
           "function allowance(address,address) view returns (uint256)",
           "function approve(address,uint256) returns (bool)",
         ],
-        walletSigner
+        swapSigner
       );
 
       const bal = await erc20.balanceOf(walletAddress);
       if (bal < amountRaw) {
-        throw new Error(`Insufficient ${built.tokenIn.symbol} balance on Ink Mainnet.`);
+        throw new Error(`Insufficient ${built.tokenIn.symbol} balance on ${cfg.name}.`);
       }
 
       const allowance = await erc20.allowance(walletAddress, router);
       if (allowance < amountRaw) {
-        showBanner(`Step 1/2: Awaiting MetaMask signature to approve ${amountIn} ${built.tokenIn.symbol}...`, "");
+        showBanner(`Step 1/2 (${cfg.name}): Awaiting MetaMask signature to approve ${amountIn} ${built.tokenIn.symbol}...`, "");
         const appTx = await erc20.approve(router, amountRaw);
         await appTx.wait(1);
       }
 
       showBanner(
-        `Step 2/2: Executing live swap (${amountIn} ${built.tokenIn.symbol} -> ${built.tokenOut.symbol}) via ${(built.dexRoutes || []).join(" + ")}...`,
+        `Step 2/2 (${cfg.name}): Executing live swap (${amountIn} ${built.tokenIn.symbol} -> ${built.tokenOut.symbol})...`,
         ""
       );
     }
 
-    const swapTx = await walletSigner.sendTransaction({
+    const swapTx = await swapSigner.sendTransaction({
       to: router,
       data: swapStep.data,
       value: txValue,
@@ -477,10 +610,10 @@ async function executeLiveSwap() {
     await swapTx.wait(1);
 
     showBanner(
-      `Swap confirmed on Ink Mainnet! <a target="_blank" href="${INK_MAINNET.explorer}/tx/${swapTx.hash}">Blockscout Tx ↗</a>`,
+      `Swap confirmed on ${cfg.name}! <a target="_blank" href="${cfg.explorer}/tx/${swapTx.hash}">Explorer Tx ↗</a>`,
       "ok"
     );
-    await refreshAll();
+    await Promise.all([refreshAll(), updatePayTokenBalance()]);
   } catch (err) {
     showBanner(`Swap error: ${err.shortMessage || err.message}`, "err");
   }
@@ -700,6 +833,11 @@ $("btnUseMyWallet").addEventListener("click", async () => {
     await refreshAll();
   }
 });
+$("swapChain").addEventListener("change", () => {
+  populateSwapTokenDropdowns();
+  updatePayTokenBalance();
+  updateQuote();
+});
 $("swapTokenIn").addEventListener("change", () => {
   updatePayTokenBalance();
   updateQuote();
@@ -720,13 +858,15 @@ $("btnSwapFlip").addEventListener("click", () => {
 $("btnSwapMax").addEventListener("click", async () => {
   const owner = walletAddress || $("accountInput").value.trim();
   if (!ethers.isAddress(owner)) return;
+  const cfg = getSelectedSwapChain();
   const sym = $("swapTokenIn").value;
-  const tok = INK_MAINNET.tokens[sym];
+  const tok = cfg.tokens.find((t) => t.value === sym);
   if (!tok) return;
   try {
+    const prov = getChainProvider(cfg.key);
     const raw = tok.isNative
-      ? await readProvider.getBalance(owner)
-      : await new ethers.Contract(tok.address, ABIS.ERC20, readProvider).balanceOf(owner);
+      ? await prov.getBalance(owner)
+      : await new ethers.Contract(tok.address, ABIS.ERC20, prov).balanceOf(owner);
     const gasReserve = tok.isNative ? ethers.parseEther("0.0005") : 0n;
     const usable = raw > gasReserve ? raw - gasReserve : 0n;
     $("swapAmountIn").value = Number(ethers.formatUnits(usable, tok.decimals)).toFixed(
@@ -746,5 +886,6 @@ $("btnCopyMcp").addEventListener("click", async () => {
   showBanner("MCP Server JSON copied to clipboard!", "ok");
 });
 
+populateSwapTokenDropdowns();
 renderContractsTable();
 refreshAll();
