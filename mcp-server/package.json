@@ -2,6 +2,25 @@
   "name": "@agentflow/mcp-server",
   "version": "1.0.0",
   "description": "Model Context Protocol (MCP) server for AgentFlow ERC-7579 autonomous agent smart accounts, volume-tiered DeFi execution, and revenue vault on Ink L2.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ink",
+    "ink-l2",
+    "erc-7579",
+    "erc-4337",
+    "eip-7702",
+    "superchain",
+    "ai-agents",
+    "smart-accounts",
+    "defi"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abujahaleth/agentflow-ink.git"
+  },
+  "homepage": "https://agentflow-ink.vercel.app",
+  "license": "MIT",
   "main": "dist/index.js",
   "bin": {
     "agentflow-mcp": "dist/index.js"

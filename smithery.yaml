@@ -1,0 +1,25 @@
+# Smithery.ai MCP Server Configuration (https://smithery.ai)
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      agentflowNetwork:
+        type: string
+        default: inkMainnet
+        enum: [inkMainnet, inkSepolia]
+        description: Target Ink L2 network (inkMainnet = 57073, inkSepolia = 763373)
+      operatorPrivateKey:
+        type: string
+        description: Optional 0x-prefixed operator key for write tools (omit for read-only mode)
+  commandFunction: |-
+    (config) => ({
+      command: 'node',
+      args: ['mcp-server/dist/index.js'],
+      env: {
+        AGENTFLOW_NETWORK: config.agentflowNetwork || 'inkMainnet',
+        ...(config.operatorPrivateKey ? { OPERATOR_PRIVATE_KEY: config.operatorPrivateKey } : {})
+      }
+    })
+build:
+  dockerfile: mcp-server/Dockerfile
