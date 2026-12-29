@@ -73,7 +73,7 @@ const TOOLS = [
       type: "object",
       properties: {
         account: { type: "string", description: "ERC-7579 AgentFlow account address (0x...)" },
-        token: { type: "string", description: "Optional ERC-20 token address (defaults to afUSD)" },
+        token: { type: "string", description: "Optional ERC-20 token address (defaults to Ink Mainnet USDC.e)" },
       },
       required: ["account"],
     },
@@ -85,7 +85,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        token: { type: "string", description: "Optional ERC-20 revenue token address (defaults to afUSD)" },
+        token: { type: "string", description: "Optional ERC-20 revenue token address (defaults to Ink Mainnet USDC.e)" },
       },
     },
   },
@@ -193,7 +193,7 @@ const TOOLS = [
   {
     name: "agentflow_distribute_revenue",
     description:
-      "Sweeps uncollected fees from LiquidityGasExecutor and InkPaymasterAdapter into AgentFlowRevenueVault and executes 70/20/10 split distribution.",
+      "Sweeps uncollected fees from LiquidityGasExecutor and InkPaymasterAdapter into AgentFlowRevenueVault and executes the configured on-chain split distribution.",
     inputSchema: {
       type: "object",
       properties: {
