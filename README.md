@@ -1,6 +1,7 @@
 # AgentFlow — ERC-7579 Modular Smart Accounts & Liquidity Engine on Ink L2
 
 [![Ink Sepolia](https://img.shields.io/badge/Ink%20Sepolia-763373-7c3aed)](https://explorer-sepolia.inkonchain.com)
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-agentflow--ink.vercel.app-06b6d4)](https://agentflow-ink.vercel.app)
 [![Verified](https://img.shields.io/badge/Blockscout%20Verified-13%2F13-10b981)](deployments/inkSepolia-763373.json)
 [![Tests](https://img.shields.io/badge/Tests-28%2F28%20Passing-10b981)](#testing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)

@@ -17,7 +17,7 @@ ERC-7579 Modular Smart Accounts & Gasless Liquidity Engine for AI Agents on Ink
 AgentFlow is an ERC-4337, ERC-7579, and EIP-7702 modular smart account infrastructure built natively for autonomous AI agents on Ink L2. It combines scoped SmartSessions (`transfer`/`approve`, usage caps, hard expiry), defense-in-depth on-chain `SpendingLimitHook` guardrails (rolling period caps, whitelists, and `postCheck` balance-delta verification), gasless/stablecoin execution via Ink Paymaster, and native SuperchainERC20 (`ERC-7802`) cross-chain liquidity bridging — complete with an open-source MCP Server so any AI agent can operate safely on Ink in minutes.
 
 **Key Live Proof Links (Ink Sepolia — Chain ID 763373):**
-- **Live Dashboard:** *(Paste your free Vercel URL here once connected, e.g. `https://agentflow-ink.vercel.app`)*
+- **Live Dashboard:** `https://agentflow-ink.vercel.app`
 - **GitHub Repository:** `https://github.com/abujahaleth/agentflow-ink`
 - **Verified Smart Account Implementation:** `https://explorer-sepolia.inkonchain.com/address/0x59E2040ac2D188d04eAf45eFc961955c9c72A73D#code`
 - **Verified Account Factory:** `https://explorer-sepolia.inkonchain.com/address/0x1e232f3346f85A183b74c8b1faBfD443CF1B5f47#code`
@@ -52,4 +52,5 @@ AgentFlow is an ERC-4337, ERC-7579, and EIP-7702 modular smart account infrastru
 > - **Bot-Friendly Tiered Fees:** 0.08% -> 0.05% -> 0.02% as agent volume scales
 >
 > All 13 contracts are live & verified on Ink Sepolia (`763373`).
-> Repo + Live Control Center: `<YOUR_LINK>`
+> Live Control Center: https://agentflow-ink.vercel.app
+> GitHub Repo: https://github.com/abujahaleth/agentflow-ink
