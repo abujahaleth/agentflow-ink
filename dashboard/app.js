@@ -4,28 +4,15 @@ const INK_MAINNET = {
   chainId: 57073,
   chainIdHex: "0xdef1",
   name: "Ink",
-  rpcUrls: [
-    "https://rpc-gel.inkonchain.com",
-    "https://rpc-qnd.inkonchain.com",
-  ],
+  rpcUrls: ["https://rpc-gel.inkonchain.com", "https://rpc-qnd.inkonchain.com"],
   explorer: "https://explorer.inkonchain.com",
   superchainBridge: "0x4200000000000000000000000000000000000028",
   inkPublicPaymaster: "0xFd1Ee688E0aC5905c28a0b99316E451beEc650d0",
-  usdc: "0xF1815bd50389c46847f0Bda824eC8da914045D14", // Bridged USDC.e (SpendingLimitHook default)
-  tokens: {
-    ETH: { symbol: "ETH", address: ethers.ZeroAddress, decimals: 18, isNative: true },
-    USDC: { symbol: "USDC", address: "0x2D270e6886d130D724215A266106e6832161EAEd", decimals: 6 },
-    "USDC.e": { symbol: "USDC.e", address: "0xF1815bd50389c46847f0Bda824eC8da914045D14", decimals: 6 },
-    USDT0: { symbol: "USD₮0", address: "0x0200C29006150606B650577BBE7B6248F58470c1", decimals: 6 },
-    USDG: { symbol: "USDG", address: "0xe343167631d89B6Ffc58B88d6b7fB0228795491D", decimals: 6 },
-    WETH: { symbol: "WETH", address: "0x4200000000000000000000000000000000000006", decimals: 18 },
-    kBTC: { symbol: "kBTC", address: "0x73E0C0d45E048D25Fc26Fa3159b0aA04BfA4Db98", decimals: 8 },
-  },
+  usdcE: "0xF1815bd50389c46847f0Bda824eC8da914045D14",
+  usdcNative: "0x2D270e6886d130D724215A266106e6832161EAEd",
   contracts: {
-    AgentFlowRevenueVault: "0xea81648C5f87eca9e038779fcdB7633bBDb9bbE8",
-    AgentFlowFeeTierManager: "0xf45EE71D7d2E7C863CEC172C77c4531a0Da0D11C",
-    AgentFlowAccountImplementation: "0xC2d3b29FF99FA6Ee401086F1e31574fB075AF918",
     AgentFlowAccountFactory: "0x15a4493Df8F7b815F118Fe381f5Ba4c3D2f9Fa82",
+    AgentFlowAccountImplementation: "0xC2d3b29FF99FA6Ee401086F1e31574fB075AF918",
     ECDSAValidator: "0xAEFA8A8722616C6d5Cdd8725C42CFF56AFD6b422",
     SmartSessionsValidator: "0x0628FC492FAf3C0d2bc87fe31AB7De111a9c2986",
     LiquidityGasExecutor: "0xAed71323A6684880834C4c08C2C4349F59c5ca77",
@@ -35,7 +22,25 @@ const INK_MAINNET = {
     InkPaymasterAdapter: "0x49054b529e76a44Aab4ea192F7166E18709E8065",
     EIP7702DelegationHelper: "0xF48AA7FeD47B595a8799E4fA9b00c32ac98d2559",
     AgentFlowSuperchainERC20: "0xb1568Fc49ad00f1e44EFB1De654f658A9b29e953",
+    AgentFlowFeeTierManager: "0xf45EE71D7d2E7C863CEC172C77c4531a0Da0D11C",
+    AgentFlowRevenueVault: "0xea81648C5f87eca9e038779fcdB7633bBDb9bbE8",
   },
+};
+
+const TOKEN_STYLES = {
+  ETH: { glyph: "Ξ", bg: "#627eea" },
+  WETH: { glyph: "W", bg: "#ec4899" },
+  USDC: { glyph: "$", bg: "#2775ca" },
+  "USDC.e": { glyph: "$", bg: "#3b82f6" },
+  USDT0: { glyph: "₮", bg: "#26a17b" },
+  USDT: { glyph: "₮", bg: "#26a17b" },
+  USDG: { glyph: "$", bg: "#10b981" },
+  kBTC: { glyph: "₿", bg: "#f7931a" },
+  cbBTC: { glyph: "₿", bg: "#f7931a" },
+  WBTC: { glyph: "₿", bg: "#f7931a" },
+  AERO: { glyph: "A", bg: "#2563eb" },
+  ARB: { glyph: "A", bg: "#28a0f0" },
+  OP: { glyph: "O", bg: "#ff0420" },
 };
 
 const SWAP_CHAINS = {
@@ -47,13 +52,13 @@ const SWAP_CHAINS = {
     rpcUrls: ["https://rpc-gel.inkonchain.com", "https://rpc-qnd.inkonchain.com"],
     explorer: "https://explorer.inkonchain.com",
     tokens: [
-      { value: "ETH", label: "ETH (Native Ether — 1-Click)", address: ethers.ZeroAddress, decimals: 18, isNative: true },
-      { value: "USDC", label: "USDC (Native Circle)", address: "0x2D270e6886d130D724215A266106e6832161EAEd", decimals: 6 },
-      { value: "USDC.e", label: "USDC.e (Bridged)", address: "0xF1815bd50389c46847f0Bda824eC8da914045D14", decimals: 6 },
-      { value: "USDT0", label: "USD₮0 (Tether Omnichain)", address: "0x0200C29006150606B650577BBE7B6248F58470c1", decimals: 6 },
-      { value: "USDG", label: "USDG (Global Dollar)", address: "0xe343167631d89B6Ffc58B88d6b7fB0228795491D", decimals: 6 },
-      { value: "WETH", label: "WETH (Wrapped Ether)", address: "0x4200000000000000000000000000000000000006", decimals: 18 },
-      { value: "kBTC", label: "kBTC (Kraken Wrapped BTC)", address: "0x73E0C0d45E048D25Fc26Fa3159b0aA04BfA4Db98", decimals: 8 },
+      { value: "ETH", address: ethers.ZeroAddress, decimals: 18, isNative: true },
+      { value: "USDC", address: "0x2D270e6886d130D724215A266106e6832161EAEd", decimals: 6 },
+      { value: "USDC.e", address: "0xF1815bd50389c46847f0Bda824eC8da914045D14", decimals: 6 },
+      { value: "USDT0", address: "0x0200C29006150606B650577BBE7B6248F58470c1", decimals: 6 },
+      { value: "USDG", address: "0xe343167631d89B6Ffc58B88d6b7fB0228795491D", decimals: 6 },
+      { value: "WETH", address: "0x4200000000000000000000000000000000000006", decimals: 18 },
+      { value: "kBTC", address: "0x73E0C0d45E048D25Fc26Fa3159b0aA04BfA4Db98", decimals: 8 },
     ],
   },
   base: {
@@ -64,28 +69,28 @@ const SWAP_CHAINS = {
     rpcUrls: ["https://mainnet.base.org"],
     explorer: "https://basescan.org",
     tokens: [
-      { value: "ETH", label: "ETH (Native Ether — 1-Click)", address: ethers.ZeroAddress, decimals: 18, isNative: true },
-      { value: "USDC", label: "USDC (Native Circle)", address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", decimals: 6 },
-      { value: "USDT", label: "USDT (Bridged Tether)", address: "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2", decimals: 6 },
-      { value: "WETH", label: "WETH (Wrapped Ether)", address: "0x4200000000000000000000000000000000000006", decimals: 18 },
-      { value: "cbBTC", label: "cbBTC (Coinbase Wrapped BTC)", address: "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf", decimals: 8 },
-      { value: "AERO", label: "AERO (Aerodrome)", address: "0x940181a94A35A4569E4529A3CDfB74e38FD98631", decimals: 18 },
+      { value: "ETH", address: ethers.ZeroAddress, decimals: 18, isNative: true },
+      { value: "USDC", address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", decimals: 6 },
+      { value: "USDT", address: "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2", decimals: 6 },
+      { value: "WETH", address: "0x4200000000000000000000000000000000000006", decimals: 18 },
+      { value: "cbBTC", address: "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf", decimals: 8 },
+      { value: "AERO", address: "0x940181a94A35A4569E4529A3CDfB74e38FD98631", decimals: 18 },
     ],
   },
   arbitrum: {
     key: "arbitrum",
     chainId: 42161,
     chainIdHex: "0xa4b1",
-    name: "Arbitrum One",
+    name: "Arbitrum",
     rpcUrls: ["https://arb1.arbitrum.io/rpc"],
     explorer: "https://arbiscan.io",
     tokens: [
-      { value: "ETH", label: "ETH (Native Ether — 1-Click)", address: ethers.ZeroAddress, decimals: 18, isNative: true },
-      { value: "USDC", label: "USDC (Native Circle)", address: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", decimals: 6 },
-      { value: "USDT", label: "USDT (Tether USD)", address: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9", decimals: 6 },
-      { value: "WETH", label: "WETH (Wrapped Ether)", address: "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", decimals: 18 },
-      { value: "WBTC", label: "WBTC (Wrapped BTC)", address: "0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f", decimals: 8 },
-      { value: "ARB", label: "ARB (Arbitrum)", address: "0x912CE59144191C1204E64559FE8253a0e49E6548", decimals: 18 },
+      { value: "ETH", address: ethers.ZeroAddress, decimals: 18, isNative: true },
+      { value: "USDC", address: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", decimals: 6 },
+      { value: "USDT", address: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9", decimals: 6 },
+      { value: "WETH", address: "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", decimals: 18 },
+      { value: "WBTC", address: "0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f", decimals: 8 },
+      { value: "ARB", address: "0x912CE59144191C1204E64559FE8253a0e49E6548", decimals: 18 },
     ],
   },
   optimism: {
@@ -96,44 +101,127 @@ const SWAP_CHAINS = {
     rpcUrls: ["https://mainnet.optimism.io"],
     explorer: "https://optimistic.etherscan.io",
     tokens: [
-      { value: "ETH", label: "ETH (Native Ether — 1-Click)", address: ethers.ZeroAddress, decimals: 18, isNative: true },
-      { value: "USDC", label: "USDC (Native Circle)", address: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", decimals: 6 },
-      { value: "USDT", label: "USDT (Tether USD)", address: "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58", decimals: 6 },
-      { value: "WETH", label: "WETH (Wrapped Ether)", address: "0x4200000000000000000000000000000000000006", decimals: 18 },
-      { value: "WBTC", label: "WBTC (Wrapped BTC)", address: "0x68f180fcCe6836688e9084f035309E29Bf0A2095", decimals: 8 },
-      { value: "OP", label: "OP (Optimism)", address: "0x4200000000000000000000000000000000000042", decimals: 18 },
+      { value: "ETH", address: ethers.ZeroAddress, decimals: 18, isNative: true },
+      { value: "USDC", address: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", decimals: 6 },
+      { value: "USDT", address: "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58", decimals: 6 },
+      { value: "WETH", address: "0x4200000000000000000000000000000000000006", decimals: 18 },
+      { value: "WBTC", address: "0x68f180fcCe6836688e9084f035309E29Bf0A2095", decimals: 8 },
+      { value: "OP", address: "0x4200000000000000000000000000000000000042", decimals: 18 },
     ],
   },
 };
 
-const chainProviders = {};
-function getChainProvider(chainKey) {
-  if (chainKey === "ink") return readProvider;
-  if (!chainProviders[chainKey]) {
-    chainProviders[chainKey] = new ethers.JsonRpcProvider(SWAP_CHAINS[chainKey].rpcUrls[0]);
+const C = INK_MAINNET.contracts;
+const readProvider = new ethers.JsonRpcProvider(INK_MAINNET.rpcUrls[0]);
+const chainProviders = { ink: readProvider };
+const TIER_NAMES = ["Standard", "Pro Bot", "Whale"];
+
+const MCP_API_URL =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "https://agentflow-ink.vercel.app/api/mcp"
+    : "/api/mcp";
+
+const ABIS = {
+  ERC20: ["function balanceOf(address) view returns (uint256)"],
+  ACCOUNT: ["function isModuleInstalled(uint256,address,bytes) view returns (bool)"],
+  FACTORY: [
+    "function getAddress(bytes32,address,bytes) view returns (address)",
+    "function createAccount(bytes32,address,bytes,tuple(uint256 moduleTypeId,address module,bytes initData)[]) returns (address)",
+  ],
+  HOOK: [
+    "function whitelistEnabled(address) view returns (bool)",
+    "function getRemainingAllowance(address,address) view returns (uint256)",
+    "function getTokenLimit(address,address) view returns (tuple(uint256 limit,uint256 spent,uint48 periodDuration,uint48 periodStart,bool enabled))",
+  ],
+  TIER: [
+    "function accountVolume(address) view returns (uint256)",
+    "function getAccountTier(address) view returns (uint256 tierIndex, tuple(uint256 minVolume,uint16 swapFeeBps,uint16 vaultFeeBps,uint16 liquidityFeeBps) tier)",
+    "function getTiers() view returns (tuple(uint256 minVolume,uint16 swapFeeBps,uint16 vaultFeeBps,uint16 liquidityFeeBps)[])",
+  ],
+};
+
+let activeChainKey = "ink";
+let slippageBps = 50;
+let walletSigner = null;
+let walletAddress = null;
+let currentPayRawBalance = 0n;
+let currentQuote = null;
+let quoteTimer = null;
+let quoteSeq = 0;
+
+const $ = (id) => document.getElementById(id);
+
+function shortAddr(a) {
+  return a ? `${a.slice(0, 6)}...${a.slice(-4)}` : "";
+}
+
+function showToast(html, type = "") {
+  const el = $("statusBanner");
+  el.className = `toast ${type}`;
+  el.innerHTML = html;
+}
+
+function hideToast() {
+  $("statusBanner").className = "toast hidden";
+}
+
+function getChainProvider(key) {
+  if (!chainProviders[key]) {
+    chainProviders[key] = new ethers.JsonRpcProvider(SWAP_CHAINS[key].rpcUrls[0]);
   }
-  return chainProviders[chainKey];
+  return chainProviders[key];
 }
 
-function getSelectedSwapChain() {
-  const key = $("swapChain")?.value || "ink";
-  return SWAP_CHAINS[key] || SWAP_CHAINS.ink;
+function getChain() {
+  return SWAP_CHAINS[activeChainKey] || SWAP_CHAINS.ink;
 }
 
-function populateSwapTokenDropdowns() {
-  const cfg = getSelectedSwapChain();
-  const inEl = $("swapTokenIn");
-  const outEl = $("swapTokenOut");
-  if (!inEl || !outEl) return;
-  const opts = cfg.tokens.map((t) => `<option value="${t.value}">${t.label}</option>`).join("");
-  inEl.innerHTML = opts;
-  outEl.innerHTML = opts;
-  inEl.value = "USDC";
-  outEl.value = "ETH";
+function applyTokenBadge(elId, symbol) {
+  const st = TOKEN_STYLES[symbol] || { glyph: symbol.slice(0, 1), bg: "#475569" };
+  const el = $(elId);
+  el.textContent = st.glyph;
+  el.style.background = st.bg;
 }
 
-async function ensureSwapChainNetwork(cfg) {
-  if (!window.ethereum) throw new Error("MetaMask not detected.");
+function populateTokenDropdowns() {
+  const cfg = getChain();
+  const opts = cfg.tokens.map((t) => `<option value="${t.value}">${t.value}</option>`).join("");
+  $("swapTokenIn").innerHTML = opts;
+  $("swapTokenOut").innerHTML = opts;
+  $("swapTokenIn").value = "USDC";
+  $("swapTokenOut").value = "ETH";
+  applyTokenBadge("badgeIn", "USDC");
+  applyTokenBadge("badgeOut", "ETH");
+  $("sellChainHint").textContent = `on ${cfg.name}`;
+}
+
+function updateSwapCta() {
+  const btn = $("btnExecuteSwap");
+  const amt = ($("swapAmountIn").value || "").trim();
+  const tIn = $("swapTokenIn").value;
+  const tOut = $("swapTokenOut").value;
+
+  if (!walletAddress) {
+    btn.disabled = false;
+    btn.textContent = "Connect Wallet";
+    return;
+  }
+  if (!amt || Number(amt) <= 0) {
+    btn.disabled = true;
+    btn.textContent = "Enter an amount";
+    return;
+  }
+  if (tIn === tOut) {
+    btn.disabled = true;
+    btn.textContent = "Select two different tokens";
+    return;
+  }
+  btn.disabled = false;
+  btn.textContent = `Swap ${tIn} for ${tOut}`;
+}
+
+async function ensureNetwork(cfg) {
+  if (!window.ethereum) throw new Error("No Web3 wallet detected. Please install MetaMask or Rabby.");
   try {
     await window.ethereum.request({
       method: "wallet_switchEthereumChain",
@@ -159,318 +247,53 @@ async function ensureSwapChainNetwork(cfg) {
   }
 }
 
-const C = INK_MAINNET.contracts;
-const TOKEN_ADDR = INK_MAINNET.usdc;
-const readProvider = new ethers.JsonRpcProvider(INK_MAINNET.rpcUrls[0]);
-const TIER_NAMES = ["Tier 0 (Standard)", "Tier 1 (Pro Bot)", "Tier 2 (Whale)"];
-
-const ABIS = {
-  ERC20: [
-    "function symbol() view returns (string)",
-    "function decimals() view returns (uint8)",
-    "function balanceOf(address) view returns (uint256)",
-  ],
-  ACCOUNT: ["function isModuleInstalled(uint256,address,bytes) view returns (bool)"],
-  FACTORY: [
-    "function getAddress(bytes32,address,bytes) view returns (address)",
-    "function createAccount(bytes32,address,bytes,tuple(uint256 moduleTypeId,address module,bytes initData)[]) returns (address)",
-  ],
-  HOOK: [
-    "function whitelistEnabled(address) view returns (bool)",
-    "function getRemainingAllowance(address,address) view returns (uint256)",
-    "function getTokenLimit(address,address) view returns (tuple(uint256 limit,uint256 spent,uint48 periodDuration,uint48 periodStart,bool enabled))",
-  ],
-  TIER: [
-    "function accountVolume(address) view returns (uint256)",
-    "function getEffectiveFeeBps(address,uint8) view returns (uint16)",
-    "function getAccountTier(address) view returns (uint256 tierIndex, tuple(uint256 minVolume,uint16 swapFeeBps,uint16 vaultFeeBps,uint16 liquidityFeeBps) tier)",
-    "function getTiers() view returns (tuple(uint256 minVolume,uint16 swapFeeBps,uint16 vaultFeeBps,uint16 liquidityFeeBps)[])",
-  ],
-  VAULT: [
-    "function pendingBalance(address) view returns (uint256)",
-    "function totalRevenueByToken(address) view returns (uint256)",
-    "function totalDistributedByToken(address) view returns (uint256)",
-    "function getSplits() view returns (tuple(address recipient,uint16 shareBps)[])",
-    "function distribute(address) returns (uint256)",
-  ],
-  LIQ: [
-    "function accumulatedFees(address) view returns (uint256)",
-    "function rebalanceLiquidity(address,address,address,uint256)",
-    "function withdrawFees(address)",
-  ],
-  PM: ["function accumulatedFees(address) view returns (uint256)"],
-  EIP7702: [
-    "function getDelegatedImplementation(address) view returns (bool isDelegated, address implementation)",
-  ],
-};
-
-let walletSigner = null;
-let walletAddress = null;
-
-const $ = (id) => document.getElementById(id);
-
-function shortAddr(a) {
-  return a ? `${a.slice(0, 6)}...${a.slice(-4)}` : "—";
-}
-
-function showBanner(html, type = "") {
-  const el = $("statusBanner");
-  el.className = `status-banner ${type}`;
-  el.innerHTML = html;
-}
-
-async function ensureInkMainnetNetwork() {
-  if (!window.ethereum) throw new Error("MetaMask not detected.");
-  try {
-    await window.ethereum.request({
-      method: "wallet_switchEthereumChain",
-      params: [{ chainId: INK_MAINNET.chainIdHex }],
-    });
-  } catch (err) {
-    if (err?.code === 4902) {
-      await window.ethereum.request({
-        method: "wallet_addEthereumChain",
-        params: [
-          {
-            chainId: INK_MAINNET.chainIdHex,
-            chainName: INK_MAINNET.name,
-            nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
-            rpcUrls: INK_MAINNET.rpcUrls,
-            blockExplorerUrls: [INK_MAINNET.explorer],
-          },
-        ],
-      });
-    } else {
-      throw err;
-    }
-  }
-}
-
 async function connectWallet() {
   try {
     if (!window.ethereum) {
-      showBanner(
-        "MetaMask not detected. Read-only live Ink Mainnet telemetry still works without a wallet.",
-        "err"
-      );
+      showToast("No Web3 wallet detected. Live quotes still work in read-only mode.", "err");
       return;
     }
-    await ensureInkMainnetNetwork();
-    const browserProvider = new ethers.BrowserProvider(window.ethereum);
-    walletSigner = await browserProvider.getSigner();
+    const cfg = getChain();
+    await ensureNetwork(cfg);
+    const bp = new ethers.BrowserProvider(window.ethereum);
+    walletSigner = await bp.getSigner();
     walletAddress = await walletSigner.getAddress();
-    $("btnConnectWallet").textContent = shortAddr(walletAddress);
-    showBanner(`Wallet connected: <strong>${walletAddress}</strong> (Ink Mainnet)`, "ok");
-    await updatePayTokenBalance();
+    const wBtn = $("btnConnectWallet");
+    wBtn.textContent = shortAddr(walletAddress);
+    wBtn.classList.add("connected");
+    hideToast();
+    updateSwapCta();
+    await updatePayBalance();
   } catch (err) {
-    showBanner(`Wallet error: ${err.message}`, "err");
+    showToast(err.shortMessage || err.message, "err");
   }
 }
 
-async function updatePayTokenBalance() {
+async function updatePayBalance() {
   const el = $("swapPayBal");
-  if (!el) return;
-  const owner = walletAddress || $("accountInput").value.trim();
-  if (!ethers.isAddress(owner)) {
-    el.textContent = "";
+  if (!walletAddress) {
+    currentPayRawBalance = 0n;
+    el.textContent = "Balance: —";
     return;
   }
-  const cfg = getSelectedSwapChain();
-  const sym = $("swapTokenIn")?.value || "USDC";
+  const cfg = getChain();
+  const sym = $("swapTokenIn").value;
   const tok = cfg.tokens.find((t) => t.value === sym);
   if (!tok) return;
   try {
     const prov = getChainProvider(cfg.key);
     const raw = tok.isNative
-      ? await prov.getBalance(owner)
-      : await new ethers.Contract(tok.address, ABIS.ERC20, prov).balanceOf(owner);
-    const val = Number(ethers.formatUnits(raw, tok.decimals));
-    const fmt = tok.decimals >= 8 ? val.toFixed(5) : val.toFixed(2);
-    el.textContent = `Bal (${cfg.name}): ${fmt} ${tok.value}`;
+      ? await prov.getBalance(walletAddress)
+      : await new ethers.Contract(tok.address, ABIS.ERC20, prov).balanceOf(walletAddress);
+    currentPayRawBalance = raw;
+    const num = Number(ethers.formatUnits(raw, tok.decimals));
+    el.textContent = `Balance: ${tok.decimals >= 8 ? num.toFixed(5) : num.toFixed(2)}`;
   } catch {
-    el.textContent = "";
+    el.textContent = "Balance: —";
   }
 }
 
-async function refreshAll() {
-  const account = $("accountInput").value.trim();
-  if (!ethers.isAddress(account)) {
-    showBanner("Please enter a valid 0x EVM address.", "err");
-    return;
-  }
-
-  $("linkAccountExplorer").href = `${INK_MAINNET.explorer}/address/${account}`;
-
-  try {
-    const token = new ethers.Contract(TOKEN_ADDR, ABIS.ERC20, readProvider);
-    const nativeUsdc = new ethers.Contract(INK_MAINNET.tokens.USDC.address, ABIS.ERC20, readProvider);
-    const hook = new ethers.Contract(C.SpendingLimitHook, ABIS.HOOK, readProvider);
-    const tier = new ethers.Contract(C.AgentFlowFeeTierManager, ABIS.TIER, readProvider);
-    const vault = new ethers.Contract(C.AgentFlowRevenueVault, ABIS.VAULT, readProvider);
-    const liq = new ethers.Contract(C.LiquidityGasExecutor, ABIS.LIQ, readProvider);
-    const pm = new ethers.Contract(C.InkPaymasterAdapter, ABIS.PM, readProvider);
-    const helper7702 = new ethers.Contract(C.EIP7702DelegationHelper, ABIS.EIP7702, readProvider);
-    const acct = new ethers.Contract(account, ABIS.ACCOUNT, readProvider);
-
-    const [blockNum, feeData, ethBal, nativeUsdcBal, usdceBal, remLimit, limitState, wlOn, vol, acctTier] =
-      await Promise.all([
-        readProvider.getBlockNumber(),
-        readProvider.getFeeData(),
-        readProvider.getBalance(account),
-        nativeUsdc.balanceOf(account).catch(() => 0n),
-        token.balanceOf(account).catch(() => 0n),
-        hook.getRemainingAllowance(account, TOKEN_ADDR),
-        hook.getTokenLimit(account, TOKEN_ADDR),
-        hook.whitelistEnabled(account),
-        tier.accountVolume(account),
-        tier.getAccountTier(account),
-      ]);
-
-    const revAssets = ["USDC", "USDC.e", "USDT0", "WETH", "ETH"];
-    const [allTiers, revData, liqFee, pmUsdcFee, pmEthFee, splits, d7702, code] =
-      await Promise.all([
-        tier.getTiers(),
-        Promise.all(
-          revAssets.map(async (sym) => {
-            const t = INK_MAINNET.tokens[sym];
-            const [pend, dist] = await Promise.all([
-              vault.pendingBalance(t.address).catch(() => 0n),
-              vault.totalDistributedByToken(t.address).catch(() => 0n),
-            ]);
-            return { sym, decimals: t.decimals, pending: pend, distributed: dist };
-          })
-        ),
-        liq.accumulatedFees(TOKEN_ADDR),
-        pm.accumulatedFees(TOKEN_ADDR),
-        pm.accumulatedFees(ethers.ZeroAddress),
-        vault.getSplits(),
-        helper7702.getDelegatedImplementation(account),
-        readProvider.getCode(account),
-      ]);
-
-    const gwei = feeData.gasPrice ? Number(ethers.formatUnits(feeData.gasPrice, "gwei")).toFixed(4) : "—";
-    $("liveBlockText").textContent = `Block #${blockNum.toLocaleString("en-US")} · ${gwei} gwei`;
-
-    const totalUsdStable =
-      Number(ethers.formatUnits(nativeUsdcBal, 6)) + Number(ethers.formatUnits(usdceBal, 6));
-    $("kpiBalance").textContent = `${totalUsdStable.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDC`;
-    $("kpiEthBalance").textContent = `ETH: ${Number(ethers.formatEther(ethBal)).toFixed(5)} · USDC.e: ${Number(ethers.formatUnits(usdceBal, 6)).toFixed(2)}`;
-
-    if (limitState.enabled) {
-      const lim = Number(ethers.formatUnits(limitState.limit, 6));
-      const rem = Number(ethers.formatUnits(remLimit, 6));
-      const pct = lim > 0 ? Math.max(0, Math.min(100, (rem / lim) * 100)) : 0;
-      $("kpiRemaining").textContent = `${rem.toLocaleString("en-US")} USDC.e`;
-      $("kpiLimitBar").style.width = `${pct}%`;
-      $("kpiLimitMeta").textContent = `Cap: ${lim.toLocaleString("en-US")} USDC.e · Whitelist: ${wlOn ? "ON" : "OFF"}`;
-    } else {
-      $("kpiRemaining").textContent = "UNLIMITED";
-      $("kpiLimitBar").style.width = "100%";
-      $("kpiLimitMeta").textContent = "No daily spending cap active on this address";
-    }
-
-    const tIdx = Number(acctTier.tierIndex);
-    $("kpiTier").textContent = TIER_NAMES[tIdx] || `Tier ${tIdx}`;
-    $("kpiTierMeta").textContent = `Volume: $${Number(ethers.formatUnits(vol, 6)).toLocaleString("en-US")} · Swap ${(Number(acctTier.tier.swapFeeBps) / 100).toFixed(2)}% · Liq ${(Number(acctTier.tier.liquidityFeeBps) / 100).toFixed(2)}%`;
-
-    const stableRows = revData.filter((r) => ["USDC", "USDC.e", "USDT0"].includes(r.sym));
-    const stablePendingUsd = stableRows.reduce(
-      (sum, r) => sum + Number(ethers.formatUnits(r.pending, r.decimals)),
-      0
-    );
-    const stableTotalUsd =
-      stableRows.reduce(
-        (sum, r) => sum + Number(ethers.formatUnits(r.pending + r.distributed, r.decimals)),
-        0
-      ) + Number(ethers.formatUnits(liqFee, 6));
-    const ethRow = revData.find((r) => r.sym === "ETH");
-    const wethRow = revData.find((r) => r.sym === "WETH");
-    const ethTotalPend =
-      Number(ethers.formatEther(ethRow?.pending || 0n)) +
-      Number(ethers.formatEther(wethRow?.pending || 0n));
-
-    $("kpiRevenue").textContent = `$${stableTotalUsd.toFixed(4)} USD`;
-    $("kpiPendingRevenue").textContent = `Pending: $${stablePendingUsd.toFixed(4)} · ${ethTotalPend.toFixed(5)} ETH/WETH`;
-
-    if (code.length > 2) {
-      const checks = await Promise.all([
-        acct.isModuleInstalled(1, C.ECDSAValidator, "0x").catch(() => false),
-        acct.isModuleInstalled(1, C.SmartSessionsValidator, "0x").catch(() => false),
-        acct.isModuleInstalled(2, C.LiquidityGasExecutor, "0x").catch(() => false),
-        acct.isModuleInstalled(2, C.AgentDeFiExecutor, "0x").catch(() => false),
-        acct.isModuleInstalled(4, C.SpendingLimitHook, "0x").catch(() => false),
-      ]);
-      const labels = ["ECDSA", "SmartSessions", "LiquidityExec", "DeFiExec", "SpendingHook"];
-      $("modulePills").innerHTML = labels
-        .map((l, i) => `<span class="pill ${checks[i] ? "on" : ""}">${checks[i] ? "✓" : "○"} ${l}</span>`)
-        .join("");
-    } else {
-      $("modulePills").innerHTML = `<span class="pill">Counterfactual / EOA (not yet deployed)</span>`;
-    }
-
-    $("eip7702Status").textContent = d7702.isDelegated
-      ? `Active Delegation -> ${d7702.implementation}`
-      : "Standard ERC-7579 Proxy / Contract (no EIP-7702 delegation)";
-
-    $("tierTableBody").innerHTML = allTiers
-      .map((tierRow, i) => {
-        const minUsd = Number(ethers.formatUnits(tierRow.minVolume, 6)).toLocaleString("en-US");
-        const activeMark = i === tIdx ? " ★" : "";
-        return `<tr>
-          <td><strong>${TIER_NAMES[i] || `Tier ${i}`}${activeMark}</strong></td>
-          <td class="mono">$${minUsd}+</td>
-          <td class="mono">${(Number(tierRow.swapFeeBps) / 100).toFixed(2)}% (${tierRow.swapFeeBps} bps)</td>
-          <td class="mono">${(Number(tierRow.liquidityFeeBps) / 100).toFixed(2)}% (${tierRow.liquidityFeeBps} bps)</td>
-        </tr>`;
-      })
-      .join("");
-
-    $("revTokensTableBody").innerHTML = revData
-      .map((r) => {
-        const dp = r.decimals >= 8 ? 6 : 4;
-        const pFmt = Number(ethers.formatUnits(r.pending, r.decimals)).toFixed(dp);
-        const dFmt = Number(ethers.formatUnits(r.distributed, r.decimals)).toFixed(dp);
-        return `<tr>
-          <td><strong>${r.sym}</strong></td>
-          <td class="mono">${pFmt}</td>
-          <td class="mono">${dFmt}</td>
-        </tr>`;
-      })
-      .join("");
-    $("revLiqPending").textContent = `${ethers.formatUnits(liqFee, 6)} USDC.e`;
-    $("revPmPending").textContent = `${ethers.formatUnits(pmUsdcFee, 6)} USDC.e / ${ethers.formatEther(pmEthFee)} ETH`;
-
-    const segClasses = ["seg-treasury", "seg-gas", "seg-ops"];
-    $("splitBar").innerHTML = splits
-      .map((s, i) => {
-        const pct = (Number(s.shareBps) / 100).toFixed(0);
-        const label = splits.length === 1 ? `${pct}% Protocol Treasury` : `${pct}% Split #${i + 1}`;
-        return `<div class="split-seg ${segClasses[i % segClasses.length]}" style="width: ${pct}%">${label}</div>`;
-      })
-      .join("");
-
-    $("splitsTableBody").innerHTML = splits
-      .map(
-        (s, i) => `<tr>
-        <td>${splits.length === 1 ? "Protocol Treasury" : `Recipient #${i + 1}`}</td>
-        <td class="mono"><a target="_blank" rel="noreferrer" href="${INK_MAINNET.explorer}/address/${s.recipient}">${shortAddr(s.recipient)} ↗</a></td>
-        <td class="mono">${(Number(s.shareBps) / 100).toFixed(0)}%</td>
-      </tr>`
-      )
-      .join("");
-
-    await Promise.all([updateQuote(), updatePayTokenBalance()]);
-  } catch (err) {
-    showBanner(`RPC read error: ${err.message}`, "err");
-  }
-}
-
-const MCP_API_URL =
-  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-    ? "https://agentflow-ink.vercel.app/api/mcp"
-    : "/api/mcp";
-
-async function callMcpTool(toolName, args) {
+async function callMcp(toolName, args) {
   const res = await fetch(MCP_API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -482,77 +305,102 @@ async function callMcpTool(toolName, args) {
     }),
   });
   const json = await res.json();
-  if (json.error) throw new Error(json.error.message || "MCP quote failed");
-  const text = json.result?.content?.[0]?.text;
-  if (!text) throw new Error("Empty MCP response");
-  return JSON.parse(text);
+  if (json.error) throw new Error(json.error.message || "Quote unavailable");
+  return JSON.parse(json.result.content[0].text);
 }
 
-let quoteTimer = null;
-async function updateQuote() {
-  const cfg = getSelectedSwapChain();
-  const tokenIn = $("swapTokenIn")?.value;
-  const tokenOut = $("swapTokenOut")?.value;
-  const amountIn = ($("swapAmountIn")?.value || "").trim();
-  const account = $("accountInput").value.trim();
+async function refreshQuote() {
+  const cfg = getChain();
+  const tIn = $("swapTokenIn").value;
+  const tOut = $("swapTokenOut").value;
+  const amt = ($("swapAmountIn").value || "").trim();
 
-  if (!tokenIn || !tokenOut || !amountIn || Number(amountIn) <= 0) return;
-  if (tokenIn === tokenOut) {
-    $("qOut").textContent = "Select two different tokens";
-    $("qRate").textContent = "—";
-    $("qRoutes").textContent = "—";
-    $("qFee").textContent = "—";
-    $("qSavings").textContent = "—";
+  applyTokenBadge("badgeIn", tIn);
+  applyTokenBadge("badgeOut", tOut);
+  updateSwapCta();
+
+  if (!amt || Number(amt) <= 0 || tIn === tOut) {
+    currentQuote = null;
+    $("qOutBig").textContent = "0";
+    $("qOutBig").classList.add("loading");
+    $("sellUsdText").textContent = "$0.00";
+    $("buyUsdText").textContent = "$0.00";
+    $("qSaveTag").textContent = "";
+    $("qRouteMini").textContent = "Best route";
+    $("qRateSummary").textContent = tIn === tOut ? "Select two different tokens" : "Enter an amount";
     return;
   }
 
-  $("qOut").textContent = `Fetching live ${cfg.name} DEX quote...`;
+  const mySeq = ++quoteSeq;
+  $("qOutBig").textContent = "...";
+  $("qOutBig").classList.add("loading");
+  $("qRateSummary").textContent = `Finding best ${cfg.name} route...`;
+
   try {
-    const q = await callMcpTool("agentflow_quote_dex_swap", {
+    const q = await callMcp("agentflow_quote_dex_swap", {
       chain: cfg.key,
-      tokenIn,
-      tokenOut,
-      amountIn,
-      account: ethers.isAddress(account) ? account : undefined,
+      tokenIn: tIn,
+      tokenOut: tOut,
+      amountIn: amt,
+      account: walletAddress || undefined,
     });
+    if (mySeq !== quoteSeq) return;
+    currentQuote = q;
+
     const outNum = Number(q.tokenOut.amount);
-    const outStr = outNum >= 1 ? outNum.toFixed(4) : outNum.toFixed(6);
-    $("qOut").textContent = `${outStr} ${q.tokenOut.symbol} (~$${q.tokenOut.usd.toFixed(2)})`;
+    const outFmt = outNum >= 100 ? outNum.toFixed(2) : outNum >= 1 ? outNum.toFixed(4) : outNum.toFixed(6);
+    const routes = (q.dexRoutes || []).slice(0, 2).join(" + ") || cfg.name;
+
+    $("qOutBig").textContent = outFmt;
+    $("qOutBig").classList.remove("loading");
+    $("sellUsdText").textContent = `$${q.tokenIn.usd.toFixed(2)}`;
+    $("buyUsdText").textContent = `$${q.tokenOut.usd.toFixed(2)}`;
+    $("qSaveTag").textContent = `Save $${q.agentflowFee.savingsVsMetaMaskUsd.toFixed(2)} vs MetaMask`;
+    $("qRouteMini").textContent = `via ${routes}`;
+    $("qRateSummary").textContent = q.effectiveRate;
+    $("qAccordionArrow").textContent = `${q.agentflowFee.feePercent} fee ▾`;
     $("qRate").textContent = q.effectiveRate;
-    $("qRoutes").textContent = (q.dexRoutes || []).join(" + ") || `${cfg.name} Aggregated`;
-    $("qFee").textContent = `${q.agentflowFee.feePercent} ($${q.agentflowFee.feeUsd.toFixed(4)}) -> ${q.agentflowFee.feeReceiverLabel}`;
-    $("qSavings").textContent = `+$${q.agentflowFee.savingsVsMetaMaskUsd.toFixed(2)} saved (10x+ cheaper)`;
+    $("qRoutes").textContent = (q.dexRoutes || []).join(" + ") || cfg.name;
+    $("qSlipDisplay").textContent = `${(slippageBps / 100).toFixed(2)}%`;
+    $("qFee").textContent = `${q.agentflowFee.feePercent} ($${q.agentflowFee.feeUsd.toFixed(4)})`;
+    $("qSavings").textContent = `+$${q.agentflowFee.savingsVsMetaMaskUsd.toFixed(2)}`;
   } catch (err) {
-    $("qOut").textContent = `Quote error: ${err.message}`;
-    $("qRoutes").textContent = "—";
+    if (mySeq !== quoteSeq) return;
+    currentQuote = null;
+    $("qOutBig").textContent = "—";
+    $("qOutBig").classList.add("loading");
+    $("qRateSummary").textContent = err.message;
+    $("qSaveTag").textContent = "";
   }
 }
 
-async function executeLiveSwap() {
+async function handleSwapClick() {
+  if (!walletAddress) {
+    await connectWallet();
+    return;
+  }
+  const btn = $("btnExecuteSwap");
+  const cfg = getChain();
+  const tIn = $("swapTokenIn").value;
+  const tOut = $("swapTokenOut").value;
+  const amt = $("swapAmountIn").value.trim();
+
   try {
-    const cfg = getSelectedSwapChain();
-    if (!window.ethereum) throw new Error("MetaMask not detected.");
-    await ensureSwapChainNetwork(cfg);
-    const browserProvider = new ethers.BrowserProvider(window.ethereum);
-    const swapSigner = await browserProvider.getSigner();
-    walletSigner = swapSigner;
-    walletAddress = await swapSigner.getAddress();
-    $("btnConnectWallet").textContent = shortAddr(walletAddress);
+    btn.disabled = true;
+    btn.textContent = `Switching to ${cfg.name}...`;
+    await ensureNetwork(cfg);
 
-    const tokenIn = $("swapTokenIn").value;
-    const tokenOut = $("swapTokenOut").value;
-    const amountIn = $("swapAmountIn").value.trim();
-    const slippageBps = Number($("swapSlippage").value || "50");
+    const bp = new ethers.BrowserProvider(window.ethereum);
+    const signer = await bp.getSigner();
+    walletSigner = signer;
+    walletAddress = await signer.getAddress();
 
-    if (tokenIn === tokenOut) throw new Error("Select two different tokens to swap.");
-    if (!amountIn || Number(amountIn) <= 0) throw new Error("Enter a valid positive amount.");
-
-    showBanner(`Building optimal ${cfg.name} multi-DEX route via AgentFlow MCP...`, "");
-    const built = await callMcpTool("agentflow_build_swap_tx", {
+    btn.textContent = "Building optimal route...";
+    const built = await callMcp("agentflow_build_swap_tx", {
       chain: cfg.key,
-      tokenIn,
-      tokenOut,
-      amountIn,
+      tokenIn: tIn,
+      tokenOut: tOut,
+      amountIn: amt,
       sender: walletAddress,
       recipient: walletAddress,
       slippageBps,
@@ -565,14 +413,8 @@ async function executeLiveSwap() {
     const prov = getChainProvider(cfg.key);
 
     if (built.tokenIn.isNative) {
-      const ethBal = await prov.getBalance(walletAddress);
-      if (ethBal < amountRaw) {
-        throw new Error(`Insufficient Native ETH balance on ${cfg.name}.`);
-      }
-      showBanner(
-        `1-Click Native ETH Swap (${cfg.name}): Awaiting MetaMask signature (${amountIn} ETH -> ${built.tokenOut.symbol})...`,
-        ""
-      );
+      const bal = await prov.getBalance(walletAddress);
+      if (bal < amountRaw) throw new Error(`Insufficient ETH balance on ${cfg.name}.`);
     } else {
       const erc20 = new ethers.Contract(
         built.tokenIn.address,
@@ -581,53 +423,132 @@ async function executeLiveSwap() {
           "function allowance(address,address) view returns (uint256)",
           "function approve(address,uint256) returns (bool)",
         ],
-        swapSigner
+        signer
       );
-
       const bal = await erc20.balanceOf(walletAddress);
-      if (bal < amountRaw) {
-        throw new Error(`Insufficient ${built.tokenIn.symbol} balance on ${cfg.name}.`);
-      }
+      if (bal < amountRaw) throw new Error(`Insufficient ${built.tokenIn.symbol} balance on ${cfg.name}.`);
 
       const allowance = await erc20.allowance(walletAddress, router);
       if (allowance < amountRaw) {
-        showBanner(`Step 1/2 (${cfg.name}): Awaiting MetaMask signature to approve ${amountIn} ${built.tokenIn.symbol}...`, "");
+        btn.textContent = `Approve ${built.tokenIn.symbol} in wallet...`;
         const appTx = await erc20.approve(router, amountRaw);
         await appTx.wait(1);
       }
-
-      showBanner(
-        `Step 2/2 (${cfg.name}): Executing live swap (${amountIn} ${built.tokenIn.symbol} -> ${built.tokenOut.symbol})...`,
-        ""
-      );
     }
 
-    const swapTx = await swapSigner.sendTransaction({
+    btn.textContent = "Confirm swap in wallet...";
+    const tx = await signer.sendTransaction({
       to: router,
       data: swapStep.data,
       value: txValue,
     });
-    await swapTx.wait(1);
+    btn.textContent = "Confirming on-chain...";
+    await tx.wait(1);
 
-    showBanner(
-      `Swap confirmed on ${cfg.name}! <a target="_blank" href="${cfg.explorer}/tx/${swapTx.hash}">Explorer Tx ↗</a>`,
+    showToast(
+      `Swap confirmed on ${cfg.name}! <a href="${cfg.explorer}/tx/${tx.hash}" target="_blank" rel="noreferrer">View Transaction ↗</a>`,
       "ok"
     );
-    await Promise.all([refreshAll(), updatePayTokenBalance()]);
+    await Promise.all([updatePayBalance(), refreshQuote()]);
   } catch (err) {
-    showBanner(`Swap error: ${err.shortMessage || err.message}`, "err");
+    showToast(err.shortMessage || err.message, "err");
+  } finally {
+    updateSwapCta();
   }
 }
 
-async function createLiveAccount() {
+/* ==================== SMART ACCOUNTS (INK ERC-7579) ==================== */
+async function syncLiveInkTelemetry() {
+  try {
+    const [blk, feeData] = await Promise.all([
+      readProvider.getBlockNumber(),
+      readProvider.getFeeData(),
+    ]);
+    const gwei = feeData.gasPrice ? Number(ethers.formatUnits(feeData.gasPrice, "gwei")).toFixed(4) : "—";
+    $("liveBlockText").textContent = `Ink #${blk.toLocaleString("en-US")} · ${gwei} gwei`;
+  } catch {
+    $("liveBlockText").textContent = "Ink · Live";
+  }
+}
+
+async function inspectSmartAccount() {
+  const account = $("accountInput").value.trim();
+  if (!ethers.isAddress(account)) return;
+  $("linkAccountExplorer").href = `${INK_MAINNET.explorer}/address/${account}`;
+
+  try {
+    const usdcNative = new ethers.Contract(INK_MAINNET.usdcNative, ABIS.ERC20, readProvider);
+    const usdcE = new ethers.Contract(INK_MAINNET.usdcE, ABIS.ERC20, readProvider);
+    const hook = new ethers.Contract(C.SpendingLimitHook, ABIS.HOOK, readProvider);
+    const tier = new ethers.Contract(C.AgentFlowFeeTierManager, ABIS.TIER, readProvider);
+    const acct = new ethers.Contract(account, ABIS.ACCOUNT, readProvider);
+
+    const [ethBal, uNat, uBr, remLimit, limitState, wlOn, acctTier, allTiers, code] = await Promise.all([
+      readProvider.getBalance(account),
+      usdcNative.balanceOf(account).catch(() => 0n),
+      usdcE.balanceOf(account).catch(() => 0n),
+      hook.getRemainingAllowance(account, INK_MAINNET.usdcE),
+      hook.getTokenLimit(account, INK_MAINNET.usdcE),
+      hook.whitelistEnabled(account),
+      tier.getAccountTier(account),
+      tier.getTiers(),
+      readProvider.getCode(account),
+    ]);
+
+    const totalUsdc = Number(ethers.formatUnits(uNat + uBr, 6));
+    $("acctBalVal").textContent = `${totalUsdc.toFixed(2)} USDC · ${Number(ethers.formatEther(ethBal)).toFixed(4)} ETH`;
+    $("acctLimitVal").textContent = limitState.enabled
+      ? `${Number(ethers.formatUnits(remLimit, 6)).toLocaleString("en-US")} USDC.e (${wlOn ? "WL ON" : "WL OFF"})`
+      : "Unlimited";
+
+    const tIdx = Number(acctTier.tierIndex);
+    $("acctTierVal").textContent = `${TIER_NAMES[tIdx] || `Tier ${tIdx}`} (${(Number(acctTier.tier.swapFeeBps) / 100).toFixed(2)}%)`;
+
+    if (code.length > 2) {
+      const checks = await Promise.all([
+        acct.isModuleInstalled(1, C.ECDSAValidator, "0x").catch(() => false),
+        acct.isModuleInstalled(1, C.SmartSessionsValidator, "0x").catch(() => false),
+        acct.isModuleInstalled(2, C.LiquidityGasExecutor, "0x").catch(() => false),
+        acct.isModuleInstalled(2, C.AgentDeFiExecutor, "0x").catch(() => false),
+        acct.isModuleInstalled(4, C.SpendingLimitHook, "0x").catch(() => false),
+      ]);
+      const labels = ["ECDSA", "SmartSessions", "LiquidityExec", "DeFiExec", "SpendingHook"];
+      $("modulePills").innerHTML = labels
+        .map((l, i) => `<span class="chip ${checks[i] ? "on" : ""}">${checks[i] ? "✓" : "○"} ${l}</span>`)
+        .join("");
+    } else {
+      $("modulePills").innerHTML = `<span class="chip">EOA / Not yet deployed as ERC-7579</span>`;
+    }
+
+    $("tierTableBody").innerHTML = allTiers
+      .map((row, i) => {
+        const minUsd = Number(ethers.formatUnits(row.minVolume, 6)).toLocaleString("en-US");
+        return `<tr>
+          <td><strong>${TIER_NAMES[i] || `Tier ${i}`}${i === tIdx ? " ★" : ""}</strong></td>
+          <td class="mono">$${minUsd}+</td>
+          <td class="mono">${(Number(row.swapFeeBps) / 100).toFixed(2)}%</td>
+          <td class="mono">${(Number(row.liquidityFeeBps) / 100).toFixed(2)}%</td>
+        </tr>`;
+      })
+      .join("");
+  } catch (err) {
+    showToast(`Account read error: ${err.message}`, "err");
+  }
+}
+
+async function createSmartAccount() {
   try {
     if (!walletSigner) await connectWallet();
     if (!walletSigner) return;
+    await ensureNetwork(SWAP_CHAINS.ink);
+    const bp = new ethers.BrowserProvider(window.ethereum);
+    const signer = await bp.getSigner();
+    const addr = await signer.getAddress();
 
     const opInput = $("createOperator").value.trim();
-    const operator = opInput && ethers.isAddress(opInput) ? opInput : walletAddress;
+    const operator = opInput && ethers.isAddress(opInput) ? opInput : addr;
     const dailyLimit = $("createDailyLimit").value || "10000";
-    const saltStr = $("createSalt").value.trim() || `agentflow-ink-${Date.now()}`;
+    const saltStr = $("createSalt").value.trim() || `agentflow-${Date.now()}`;
     const wlEnabled = $("createWhitelist").checked;
 
     const salt = ethers.id(saltStr);
@@ -637,7 +558,7 @@ async function createLiveAccount() {
     const now = latestBlock.timestamp;
 
     const coder = ethers.AbiCoder.defaultAbiCoder();
-    const ecdsaInit = ethers.solidityPacked(["address"], [walletAddress]);
+    const ecdsaInit = ethers.solidityPacked(["address"], [addr]);
     const sessionsInit = coder.encode(
       [
         "tuple(address sessionKey, bytes32 salt, uint64 maxTotalUses, uint48 validAfter, uint48 validUntil, tuple(address target, bytes4 selector, uint64 maxUses, uint256 valueLimit)[] actions)[]",
@@ -651,8 +572,8 @@ async function createLiveAccount() {
             validAfter: now,
             validUntil: now + 86_400,
             actions: [
-              { target: TOKEN_ADDR, selector: "0xa9059cbb", maxUses: 40, valueLimit: 0n },
-              { target: TOKEN_ADDR, selector: "0x095ea7b3", maxUses: 10, valueLimit: 0n },
+              { target: INK_MAINNET.usdcE, selector: "0xa9059cbb", maxUses: 40, valueLimit: 0n },
+              { target: INK_MAINNET.usdcE, selector: "0x095ea7b3", maxUses: 10, valueLimit: 0n },
             ],
           },
         ],
@@ -677,7 +598,7 @@ async function createLiveAccount() {
       [
         {
           whitelistEnabled: wlEnabled,
-          whitelistedTargets: [TOKEN_ADDR, INK_MAINNET.superchainBridge],
+          whitelistedTargets: [INK_MAINNET.usdcE, INK_MAINNET.superchainBridge],
           whitelistedRecipients: [
             C.AgentFlowRevenueVault,
             C.LiquidityGasExecutor,
@@ -685,7 +606,7 @@ async function createLiveAccount() {
           ],
           tokenLimits: [
             {
-              token: TOKEN_ADDR,
+              token: INK_MAINNET.usdcE,
               limit: ethers.parseUnits(dailyLimit, 6),
               periodDuration: 86_400,
             },
@@ -694,14 +615,10 @@ async function createLiveAccount() {
       ]
     );
 
-    const factory = new ethers.Contract(C.AgentFlowAccountFactory, ABIS.FACTORY, walletSigner);
-    const predicted = await factory["getAddress(bytes32,address,bytes)"](
-      salt,
-      C.ECDSAValidator,
-      ecdsaInit
-    );
+    const factory = new ethers.Contract(C.AgentFlowAccountFactory, ABIS.FACTORY, signer);
+    const predicted = await factory["getAddress(bytes32,address,bytes)"](salt, C.ECDSAValidator, ecdsaInit);
 
-    showBanner("Awaiting wallet signature — deploying 4-module ERC-7579 agent account on Ink Mainnet...", "");
+    showToast("Confirm ERC-7579 account deployment in your wallet...", "");
     const tx = await factory.createAccount(
       salt,
       C.ECDSAValidator,
@@ -717,81 +634,13 @@ async function createLiveAccount() {
     await tx.wait(1);
 
     $("accountInput").value = predicted;
-    showBanner(
-      `Agent account deployed on Ink Mainnet: <strong>${predicted}</strong> · <a target="_blank" href="${INK_MAINNET.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
+    showToast(
+      `Agent account deployed: <strong>${shortAddr(predicted)}</strong> · <a href="${INK_MAINNET.explorer}/tx/${tx.hash}" target="_blank" rel="noreferrer">Blockscout ↗</a>`,
       "ok"
     );
-    await refreshAll();
+    await inspectSmartAccount();
   } catch (err) {
-    showBanner(`Deployment error: ${err.shortMessage || err.message}`, "err");
-  }
-}
-
-async function runLiveRebalance() {
-  try {
-    if (!walletSigner) await connectWallet();
-    if (!walletSigner) return;
-
-    const account = $("accountInput").value.trim();
-    const dest = $("rebalanceDest").value.trim();
-    const amount = $("rebalanceAmount").value.trim();
-    if (!ethers.isAddress(dest)) throw new Error("Enter a valid destination 0x address.");
-
-    const liq = new ethers.Contract(C.LiquidityGasExecutor, ABIS.LIQ, walletSigner);
-    showBanner("Awaiting wallet signature — executing rebalanceLiquidity() on Ink Mainnet...", "");
-    const tx = await liq.rebalanceLiquidity(
-      account,
-      TOKEN_ADDR,
-      dest,
-      ethers.parseUnits(amount, 6),
-      { gasLimit: 500_000 }
-    );
-    await tx.wait(1);
-    showBanner(
-      `Rebalance confirmed! <a target="_blank" href="${INK_MAINNET.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
-      "ok"
-    );
-    await refreshAll();
-  } catch (err) {
-    showBanner(`Execution error: ${err.shortMessage || err.message}`, "err");
-  }
-}
-
-async function sweepExecutorFees() {
-  try {
-    if (!walletSigner) await connectWallet();
-    if (!walletSigner) return;
-    const liq = new ethers.Contract(C.LiquidityGasExecutor, ABIS.LIQ, walletSigner);
-    showBanner("Awaiting wallet signature — sweeping Executor fees to RevenueVault...", "");
-    const tx = await liq.withdrawFees(TOKEN_ADDR, { gasLimit: 180_000 });
-    await tx.wait(1);
-    showBanner(
-      `Fees swept to RevenueVault! <a target="_blank" href="${INK_MAINNET.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
-      "ok"
-    );
-    await refreshAll();
-  } catch (err) {
-    showBanner(`Sweep error: ${err.shortMessage || err.message}`, "err");
-  }
-}
-
-async function distributeRevenue() {
-  try {
-    if (!walletSigner) await connectWallet();
-    if (!walletSigner) return;
-    const sym = $("distributeTokenSelect")?.value || "USDC";
-    const tok = INK_MAINNET.tokens[sym] || INK_MAINNET.tokens.USDC;
-    const vault = new ethers.Contract(C.AgentFlowRevenueVault, ABIS.VAULT, walletSigner);
-    showBanner(`Awaiting wallet signature — distributing ${tok.symbol} from RevenueVault to Protocol Treasury...`, "");
-    const tx = await vault.distribute(tok.address, { gasLimit: 250_000 });
-    await tx.wait(1);
-    showBanner(
-      `${tok.symbol} revenue distributed to Treasury! <a target="_blank" href="${INK_MAINNET.explorer}/tx/${tx.hash}">Blockscout Tx ↗</a>`,
-      "ok"
-    );
-    await refreshAll();
-  } catch (err) {
-    showBanner(`Distribution error: ${err.shortMessage || err.message}`, "err");
+    showToast(err.shortMessage || err.message, "err");
   }
 }
 
@@ -801,91 +650,125 @@ function renderContractsTable() {
       ([name, addr]) => `<tr>
       <td><strong>${name}</strong></td>
       <td class="mono">${addr}</td>
-      <td><a target="_blank" rel="noreferrer" href="${INK_MAINNET.explorer}/address/${addr}#code">✓ Verified Source ↗</a></td>
+      <td><a href="${INK_MAINNET.explorer}/address/${addr}#code" target="_blank" rel="noreferrer">Verified ↗</a></td>
     </tr>`
     )
     .join("");
 }
 
-document.querySelectorAll(".tab").forEach((btn) => {
+/* ==================== EVENT WIRING ==================== */
+document.querySelectorAll(".nav-tab").forEach((btn) => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+    document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".view-panel").forEach((p) => p.classList.remove("active"));
     btn.classList.add("active");
-    $(btn.dataset.tab).classList.add("active");
+    $(btn.dataset.view).classList.add("active");
+    hideToast();
   });
 });
 
-$("btnConnectWallet").addEventListener("click", connectWallet);
-$("btnSwitchInk").addEventListener("click", async () => {
-  try {
-    await ensureInkMainnetNetwork();
-    showBanner("MetaMask switched to Ink Mainnet (57073).", "ok");
-  } catch (e) {
-    showBanner(`Network switch error: ${e.message}`, "err");
+$("brandHome").addEventListener("click", (e) => {
+  e.preventDefault();
+  document.querySelector('.nav-tab[data-view="view-swap"]').click();
+});
+
+document.querySelectorAll(".chain-pill").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".chain-pill").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeChainKey = btn.dataset.chain;
+    populateTokenDropdowns();
+    updatePayBalance();
+    refreshQuote();
+  });
+});
+
+$("btnSettings").addEventListener("click", (e) => {
+  e.stopPropagation();
+  $("slippagePopover").classList.toggle("hidden");
+});
+
+document.addEventListener("click", (e) => {
+  if (!$("slippagePopover").contains(e.target) && e.target !== $("btnSettings")) {
+    $("slippagePopover").classList.add("hidden");
   }
 });
-$("btnRefresh").addEventListener("click", refreshAll);
-$("btnUseMyWallet").addEventListener("click", async () => {
-  if (!walletAddress) await connectWallet();
-  if (walletAddress) {
-    $("accountInput").value = walletAddress;
-    await refreshAll();
-  }
+
+document.querySelectorAll(".slip-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".slip-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    slippageBps = Number(btn.dataset.bps);
+    const pct = `${(slippageBps / 100).toFixed(2)}%`;
+    $("slippageLabel").textContent = pct;
+    $("qSlipDisplay").textContent = pct;
+    $("slippagePopover").classList.add("hidden");
+  });
 });
-$("swapChain").addEventListener("change", () => {
-  populateSwapTokenDropdowns();
-  updatePayTokenBalance();
-  updateQuote();
-});
+
 $("swapTokenIn").addEventListener("change", () => {
-  updatePayTokenBalance();
-  updateQuote();
+  updatePayBalance();
+  refreshQuote();
 });
-$("swapTokenOut").addEventListener("change", updateQuote);
+
+$("swapTokenOut").addEventListener("change", refreshQuote);
+
 $("swapAmountIn").addEventListener("input", () => {
+  updateSwapCta();
   clearTimeout(quoteTimer);
-  quoteTimer = setTimeout(updateQuote, 350);
+  quoteTimer = setTimeout(refreshQuote, 320);
 });
+
 $("btnSwapFlip").addEventListener("click", () => {
   const a = $("swapTokenIn").value;
   const b = $("swapTokenOut").value;
   $("swapTokenIn").value = b;
   $("swapTokenOut").value = a;
-  updatePayTokenBalance();
-  updateQuote();
+  updatePayBalance();
+  refreshQuote();
 });
+
 $("btnSwapMax").addEventListener("click", async () => {
-  const owner = walletAddress || $("accountInput").value.trim();
-  if (!ethers.isAddress(owner)) return;
-  const cfg = getSelectedSwapChain();
+  if (!walletAddress) {
+    await connectWallet();
+    return;
+  }
+  const cfg = getChain();
   const sym = $("swapTokenIn").value;
   const tok = cfg.tokens.find((t) => t.value === sym);
   if (!tok) return;
-  try {
-    const prov = getChainProvider(cfg.key);
-    const raw = tok.isNative
-      ? await prov.getBalance(owner)
-      : await new ethers.Contract(tok.address, ABIS.ERC20, prov).balanceOf(owner);
-    const gasReserve = tok.isNative ? ethers.parseEther("0.0005") : 0n;
-    const usable = raw > gasReserve ? raw - gasReserve : 0n;
-    $("swapAmountIn").value = Number(ethers.formatUnits(usable, tok.decimals)).toFixed(
-      tok.decimals >= 8 ? 6 : 4
-    );
-    updateQuote();
-  } catch {}
-});
-$("btnRefreshQuote").addEventListener("click", updateQuote);
-$("btnExecuteSwap").addEventListener("click", executeLiveSwap);
-$("btnCreateAccount").addEventListener("click", createLiveAccount);
-$("btnRebalance").addEventListener("click", runLiveRebalance);
-$("btnSweepExecutor").addEventListener("click", sweepExecutorFees);
-$("btnDistributeVault").addEventListener("click", distributeRevenue);
-$("btnCopyMcp").addEventListener("click", async () => {
-  await navigator.clipboard.writeText($("mcpConfigBlock").textContent);
-  showBanner("MCP Server JSON copied to clipboard!", "ok");
+  const reserve = tok.isNative ? ethers.parseEther("0.0005") : 0n;
+  const usable = currentPayRawBalance > reserve ? currentPayRawBalance - reserve : 0n;
+  $("swapAmountIn").value = Number(ethers.formatUnits(usable, tok.decimals)).toFixed(
+    tok.decimals >= 8 ? 6 : 4
+  );
+  refreshQuote();
 });
 
-populateSwapTokenDropdowns();
+$("btnToggleQuoteDetails").addEventListener("click", () => {
+  $("quoteDetailsDrawer").classList.toggle("hidden");
+});
+
+$("btnConnectWallet").addEventListener("click", connectWallet);
+$("btnExecuteSwap").addEventListener("click", handleSwapClick);
+$("btnRefreshAccount").addEventListener("click", inspectSmartAccount);
+$("btnUseMyWallet").addEventListener("click", async () => {
+  if (!walletAddress) await connectWallet();
+  if (walletAddress) {
+    $("accountInput").value = walletAddress;
+    await inspectSmartAccount();
+  }
+});
+$("btnCreateAccount").addEventListener("click", createSmartAccount);
+$("btnCopyMcp").addEventListener("click", async () => {
+  await navigator.clipboard.writeText($("mcpConfigBlock").textContent);
+  showToast("Remote MCP JSON copied to clipboard!", "ok");
+});
+
+/* ==================== INIT ==================== */
+populateTokenDropdowns();
 renderContractsTable();
-refreshAll();
+updateSwapCta();
+syncLiveInkTelemetry();
+refreshQuote();
+inspectSmartAccount();

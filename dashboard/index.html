@@ -3,329 +3,347 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgentFlow — Multi-Chain Swap &amp; Ink ERC-7579 Agent Control Center</title>
+  <title>AgentFlow — Multi-Chain Swap &amp; AI Agent Liquidity</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="bg-glow bg-glow-1"></div>
-  <div class="bg-glow bg-glow-2"></div>
+  <div class="ambient-bg"></div>
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo-mark">AF</div>
-      <div>
-        <div class="brand-title">
-          AgentFlow <span class="badge-live">Ink · Base · Arbitrum · OP</span>
-        </div>
-        <div class="brand-sub">
-          Multi-Chain DEX Swap Aggregator (0.08%) &amp; ERC-7579 AI Agent Accounts · 13/13 Verified on Ink Mainnet
-        </div>
-      </div>
+  <!-- Minimal Consumer Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-left">
+      <a class="brand-link" href="#swap" id="brandHome">
+        <img src="./agentflow-logo.png" alt="AgentFlow" class="brand-logo" />
+        <span>AgentFlow</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <button class="nav-tab active" data-view="view-swap">Swap</button>
+        <button class="nav-tab" data-view="view-agents">AI Agents</button>
+        <button class="nav-tab" data-view="view-accounts">Smart Accounts</button>
+      </nav>
     </div>
 
-    <div class="topbar-right">
-      <div class="net-pill" id="rpcStatusPill">
-        <span class="dot"></span>
-        <span id="liveBlockText">Syncing Ink Mainnet...</span>
+    <div class="nav-right">
+      <div class="status-dot-pill" title="Live Ink Mainnet Sync">
+        <span class="live-dot"></span>
+        <span id="liveBlockText">Ink · Live</span>
       </div>
-      <button class="btn btn-secondary" id="btnSwitchInk">Add Ink Mainnet</button>
-      <button class="btn btn-primary" id="btnConnectWallet">Connect Wallet</button>
+      <button class="wallet-btn" id="btnConnectWallet">Connect Wallet</button>
     </div>
   </header>
 
-  <main class="container">
-    <!-- KPI Row -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Account Balance (USDC / USDC.e)</div>
-        <div class="kpi-value" id="kpiBalance">—</div>
-        <div class="kpi-meta" id="kpiEthBalance">ETH: —</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Remaining Daily Spending Limit</div>
-        <div class="kpi-value" id="kpiRemaining">—</div>
-        <div class="progress-track">
-          <div class="progress-fill" id="kpiLimitBar" style="width: 0%"></div>
-        </div>
-        <div class="kpi-meta" id="kpiLimitMeta">SpendingLimitHook (24h window)</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Active Fee Tier</div>
-        <div class="kpi-value" id="kpiTier">—</div>
-        <div class="kpi-meta" id="kpiTierMeta">Volume: —</div>
-      </div>
-      <div class="kpi-card kpi-card-accent">
-        <div class="kpi-label">Total Protocol Revenue (RevenueVault)</div>
-        <div class="kpi-value" id="kpiRevenue">—</div>
-        <div class="kpi-meta" id="kpiPendingRevenue">Pending: —</div>
-      </div>
-    </section>
+  <main class="main-stage">
+    <div id="statusBanner" class="toast hidden"></div>
 
-    <!-- Account Selector Bar -->
-    <section class="inspector-bar card">
-      <div class="inspector-left">
-        <label for="accountInput">Tracked ERC-7579 Agent Account (Ink Mainnet)</label>
-        <div class="input-row">
-          <input
-            id="accountInput"
-            type="text"
-            class="mono-input"
-            value="0xD265F4825Ed20E4eEA24317a8Bc33075948E2698"
-            placeholder="0x... (paste any AgentFlow smart account)"
-          />
-          <button class="btn btn-primary" id="btnRefresh">Refresh Live</button>
-          <button class="btn btn-secondary" id="btnUseMyWallet">Use My Wallet</button>
-          <a id="linkAccountExplorer" class="btn btn-ghost" target="_blank" rel="noreferrer">Blockscout ↗</a>
-        </div>
-      </div>
-      <div class="module-pills" id="modulePills">
-        <span class="pill">Loading modules...</span>
-      </div>
-    </section>
+    <!-- ==================== VIEW 1: CLEAN SWAP CARD (DEFAULT) ==================== -->
+    <section class="view-panel active" id="view-swap">
+      <div class="swap-shell">
+        <div class="swap-card">
+          <!-- Chain Pill Switcher + Settings Gear -->
+          <div class="swap-card-top">
+            <div class="chain-pills" id="chainPills">
+              <button class="chain-pill active" data-chain="ink"><span class="chain-dot dot-ink"></span>Ink</button>
+              <button class="chain-pill" data-chain="base"><span class="chain-dot dot-base"></span>Base</button>
+              <button class="chain-pill" data-chain="arbitrum"><span class="chain-dot dot-arb"></span>Arbitrum</button>
+              <button class="chain-pill" data-chain="optimism"><span class="chain-dot dot-op"></span>OP</button>
+            </div>
 
-    <!-- Navigation Tabs -->
-    <nav class="tabs">
-      <button class="tab active" data-tab="tab-agent">1. Agent Setup &amp; Guardrails</button>
-      <button class="tab" data-tab="tab-trade">2. Multi-Chain Live Swap &amp; Rebalance</button>
-      <button class="tab" data-tab="tab-revenue">3. Protocol Revenue Vault</button>
-      <button class="tab" data-tab="tab-contracts">4. Verified Mainnet Contracts &amp; MCP</button>
-    </nav>
-
-    <!-- Toast / Tx Banner -->
-    <div id="statusBanner" class="status-banner hidden"></div>
-
-    <!-- TAB 1: Create Agent Account & Security -->
-    <section class="tab-panel active" id="tab-agent">
-      <div class="two-col">
-        <div class="card">
-          <h3>Deploy 4-Module ERC-7579 Agent Account on Ink</h3>
-          <p class="muted">
-            Atomically provisions an autonomous smart account with ECDSAValidator, SmartSessionsValidator, LiquidityGasExecutor (Ink Public Paymaster), AgentDeFiExecutor, and SpendingLimitHook in one transaction.
-          </p>
-          <div class="form-grid">
-            <div class="field">
-              <label>Operator / Bot Address (defaults to connected wallet)</label>
-              <input id="createOperator" class="mono-input" placeholder="0x... (optional)" />
-            </div>
-            <div class="field">
-              <label>Daily Spending Cap (USDC.e)</label>
-              <input id="createDailyLimit" type="number" class="mono-input" value="10000" min="1" />
-            </div>
-            <div class="field">
-              <label>Account Label (CREATE2 Salt)</label>
-              <input id="createSalt" class="mono-input" placeholder="e.g. ink-alpha-bot-1" />
-            </div>
-            <div class="field checkbox-field">
-              <input id="createWhitelist" type="checkbox" />
-              <label for="createWhitelist">Enable Strict Target &amp; Recipient Whitelist</label>
-            </div>
-          </div>
-          <button class="btn btn-primary btn-full" id="btnCreateAccount">
-            Deploy Live Agent Account on Ink Mainnet
-          </button>
-        </div>
-
-        <div class="card">
-          <h3>Volume-Tiered Low-Margin Fee Schedule</h3>
-          <p class="muted">
-            AgentFlowFeeTierManager tracks cumulative bot volume across all modules and unlocks automatic fee discounts as agents scale:
-          </p>
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Tier</th>
-                <th>Min. Volume</th>
-                <th>DeFi Swap</th>
-                <th>Yield / Bridge</th>
-              </tr>
-            </thead>
-            <tbody id="tierTableBody">
-              <tr><td colspan="4" class="muted">Reading from Ink Mainnet...</td></tr>
-            </tbody>
-          </table>
-          <div class="info-box">
-            <strong>EIP-7702 Delegation:</strong> <span id="eip7702Status">Checking...</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: Live Multi-Chain DEX Swap & Autonomous Rebalance -->
-    <section class="tab-panel" id="tab-trade">
-      <div class="two-col">
-        <div class="card">
-          <h3>Multi-Chain Live DEX Swap (0.08% Fee)</h3>
-          <p class="muted">
-            1-click Native ETH &amp; ERC-20 multi-DEX swaps across Ink, Base, Arbitrum &amp; Optimism — 10x cheaper than MetaMask (0.875%) with automatic MetaMask network switching.
-          </p>
-          <div class="field" style="margin-bottom: 0.75rem;">
-            <label>Swap Network</label>
-            <select id="swapChain" class="mono-input">
-              <option value="ink" selected>Ink Mainnet (57073) — Uniswap V4 · Aero · Velodrome</option>
-              <option value="base">Base (8453) — $859M/day · Aerodrome · Uniswap</option>
-              <option value="arbitrum">Arbitrum One (42161) — $105M/day · Uniswap · Camelot</option>
-              <option value="optimism">OP Mainnet (10) — Velodrome · Uniswap</option>
-            </select>
-          </div>
-          <div class="form-grid">
-            <div class="field">
-              <label>Pay Token <span id="swapPayBal" class="muted" style="float:right;"></span></label>
-              <select id="swapTokenIn" class="mono-input"></select>
-            </div>
-            <div class="field">
-              <label>Receive Token</label>
-              <select id="swapTokenOut" class="mono-input"></select>
-            </div>
-            <div class="field">
-              <label>Input Amount</label>
-              <div class="input-row">
-                <input id="swapAmountIn" type="number" step="any" class="mono-input" value="100" min="0.0001" />
-                <button class="btn btn-ghost" id="btnSwapMax" type="button" title="Use connected wallet balance">MAX</button>
-                <button class="btn btn-ghost" id="btnSwapFlip" type="button" title="Flip pay and receive tokens">⇅</button>
+            <div class="settings-wrap">
+              <button class="icon-btn" id="btnSettings" title="Slippage settings" aria-label="Slippage settings">⚙</button>
+              <div class="slippage-popover hidden" id="slippagePopover">
+                <div class="pop-label">
+                  <span>Max Slippage</span>
+                  <strong id="slippageLabel">0.50%</strong>
+                </div>
+                <div class="slip-options">
+                  <button class="slip-btn" data-bps="25">0.25%</button>
+                  <button class="slip-btn active" data-bps="50">0.50%</button>
+                  <button class="slip-btn" data-bps="100">1.0%</button>
+                  <button class="slip-btn" data-bps="200">2.0%</button>
+                </div>
               </div>
             </div>
-            <div class="field">
-              <label>Max Slippage</label>
-              <select id="swapSlippage" class="mono-input">
-                <option value="25">0.25%</option>
-                <option value="50" selected>0.50% (Recommended)</option>
-                <option value="100">1.00%</option>
-                <option value="200">2.00%</option>
-              </select>
+          </div>
+
+          <!-- Sell / Receive Inset Stack -->
+          <div class="swap-stack">
+            <!-- SELL -->
+            <div class="token-box">
+              <div class="token-box-head">
+                <span>Sell</span>
+                <span class="bal-wrap">
+                  <span id="swapPayBal">Balance: —</span>
+                  <button class="max-chip" id="btnSwapMax" type="button">MAX</button>
+                </span>
+              </div>
+              <div class="token-box-main">
+                <input
+                  id="swapAmountIn"
+                  class="amount-input"
+                  type="number"
+                  step="any"
+                  min="0"
+                  placeholder="0"
+                  value="100"
+                  autocomplete="off"
+                />
+                <div class="token-select-wrap">
+                  <span class="token-badge-dot" id="badgeIn">$</span>
+                  <select id="swapTokenIn" class="token-pill-select" aria-label="Sell token"></select>
+                  <span class="select-caret">▾</span>
+                </div>
+              </div>
+              <div class="token-box-foot">
+                <span id="sellUsdText">$0.00</span>
+                <span id="sellChainHint"></span>
+              </div>
+            </div>
+
+            <!-- FLOATING FLIP BUTTON -->
+            <button class="flip-btn" id="btnSwapFlip" type="button" title="Reverse swap direction" aria-label="Reverse swap">⇅</button>
+
+            <!-- BUY -->
+            <div class="token-box">
+              <div class="token-box-head">
+                <span>Buy</span>
+                <span class="route-mini" id="qRouteMini">Best route</span>
+              </div>
+              <div class="token-box-main">
+                <div class="output-display loading" id="qOutBig">—</div>
+                <div class="token-select-wrap">
+                  <span class="token-badge-dot" id="badgeOut">Ξ</span>
+                  <select id="swapTokenOut" class="token-pill-select" aria-label="Buy token"></select>
+                  <span class="select-caret">▾</span>
+                </div>
+              </div>
+              <div class="token-box-foot">
+                <span id="buyUsdText">$0.00</span>
+                <span class="save-tag" id="qSaveTag"></span>
+              </div>
             </div>
           </div>
-          <div class="quote-result" id="quoteResult">
-            <div><span>Expected Output:</span> <strong id="qOut">Fetching live quote...</strong></div>
-            <div><span>Effective Price:</span> <strong id="qRate">—</strong></div>
-            <div><span>Active DEX Routes:</span> <strong id="qRoutes">—</strong></div>
-            <div><span>AgentFlow Tiered Fee:</span> <strong id="qFee">—</strong></div>
-            <div class="savings-line"><span>Savings vs. MetaMask Swap (0.875%):</span> <strong id="qSavings">—</strong></div>
-          </div>
-          <div class="btn-row" style="margin-top: 0.85rem;">
-            <button class="btn btn-secondary" id="btnRefreshQuote">Refresh Live Quote</button>
-            <button class="btn btn-primary" id="btnExecuteSwap">Execute Live Swap</button>
+
+          <!-- Context-Aware Main Action Button -->
+          <button class="swap-cta" id="btnExecuteSwap" type="button">Connect Wallet</button>
+
+          <!-- Collapsible Rate & Fee Footer (Uniswap style) -->
+          <div class="quote-accordion">
+            <button class="quote-summary-btn" id="btnToggleQuoteDetails" type="button">
+              <span id="qRateSummary">Fetching live quote...</span>
+              <span id="qAccordionArrow">0.08% fee ▾</span>
+            </button>
+            <div class="quote-details hidden" id="quoteDetailsDrawer">
+              <div class="qd-row"><span>Rate</span><strong id="qRate">—</strong></div>
+              <div class="qd-row"><span>Route</span><strong id="qRoutes">—</strong></div>
+              <div class="qd-row"><span>Max Slippage</span><strong id="qSlipDisplay">0.50%</strong></div>
+              <div class="qd-row"><span>Fee Tier</span><strong id="qFee">0.08%</strong></div>
+              <div class="qd-row"><span>Savings vs. MetaMask (0.875%)</span><strong class="green" id="qSavings">—</strong></div>
+            </div>
           </div>
         </div>
 
-        <div class="card">
-          <h3>Execute Autonomous Liquidity Rebalance</h3>
-          <p class="muted">
-            If your connected wallet is an authorized operator, executes rebalanceLiquidity() through SpendingLimitHook with automatic tiered protocol fee collection.
+        <!-- Subtle Trust Row -->
+        <div class="swap-trust-row">
+          <span>Audited Multi-DEX Routing</span>
+          <span>·</span>
+          <span>0.08% → 0.02% Fee</span>
+          <span>·</span>
+          <a href="https://github.com/abujahaleth/agentflow-ink" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <span>·</span>
+          <a href="https://glama.ai/mcp/servers/abujahaleth/agentflow-ink" target="_blank" rel="noreferrer">Glama MCP ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: FOR AI AGENTS (MCP & DCA BOT) ==================== -->
+    <section class="view-panel" id="view-agents">
+      <div class="section-wrap">
+        <div class="section-hero">
+          <h2>Connect AI Agents in 10 Seconds</h2>
+          <p>
+            Give Claude, Cursor, Antigravity, or custom trading bots live prices, multi-DEX swap calldata, and ERC-7579 spending guardrails across Ink, Base, Arbitrum, and Optimism.
           </p>
-          <div class="form-grid">
-            <div class="field">
-              <label>Destination Pool / Recipient Address</label>
-              <input id="rebalanceDest" class="mono-input" placeholder="0x..." />
+        </div>
+
+        <div class="two-col">
+          <div class="panel-card">
+            <div class="card-head-row">
+              <h3>Zero-Setup Remote MCP (Streamable HTTP)</h3>
+              <button class="btn-sm" id="btnCopyMcp" type="button">Copy JSON</button>
             </div>
-            <div class="field">
-              <label>Amount (USDC.e)</label>
-              <input id="rebalanceAmount" type="number" class="mono-input" value="100" min="1" />
-            </div>
-          </div>
-          <button class="btn btn-primary btn-full" id="btnRebalance">
-            Execute Live Rebalance on Ink Mainnet
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: Revenue Vault -->
-    <section class="tab-panel" id="tab-revenue">
-      <div class="two-col">
-        <div class="card">
-          <h3>AgentFlowRevenueVault — Multi-Token Mainnet Treasury</h3>
-          <table class="data-table" style="margin-bottom: 1rem;">
-            <thead>
-              <tr>
-                <th>Asset</th>
-                <th>Pending in Vault</th>
-                <th>Lifetime Distributed</th>
-              </tr>
-            </thead>
-            <tbody id="revTokensTableBody">
-              <tr><td colspan="3" class="muted">Loading Ink Mainnet balances...</td></tr>
-            </tbody>
-          </table>
-          <div class="stat-list" style="margin-bottom: 1rem;">
-            <div class="stat-row"><span>Accrued in LiquidityGasExecutor (USDC.e)</span><strong id="revLiqPending">—</strong></div>
-            <div class="stat-row"><span>Accrued in InkPaymasterAdapter (USDC.e / ETH)</span><strong id="revPmPending">—</strong></div>
-          </div>
-          <div class="field" style="margin-bottom: 0.75rem;">
-            <label>Select Asset to Distribute to Protocol Treasury</label>
-            <select id="distributeTokenSelect" class="mono-input">
-              <option value="USDC">USDC (Native Circle)</option>
-              <option value="USDC.e">USDC.e (Bridged)</option>
-              <option value="USDT0">USD₮0 (Tether Omnichain)</option>
-              <option value="WETH">WETH (Wrapped Ether)</option>
-              <option value="ETH">ETH (Native Ether)</option>
-            </select>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-secondary" id="btnSweepExecutor">1. Sweep Executor Fees</button>
-            <button class="btn btn-primary" id="btnDistributeVault">2. Distribute Selected Asset</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Automated Revenue Distribution</h3>
-          <div class="split-bar" id="splitBar">
-            <div class="split-seg seg-treasury" style="width: 100%">100% Protocol Treasury</div>
-          </div>
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Role</th>
-                <th>Recipient Wallet</th>
-                <th>Share</th>
-              </tr>
-            </thead>
-            <tbody id="splitsTableBody">
-              <tr><td colspan="3" class="muted">Loading...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: Verified Contracts & MCP Config -->
-    <section class="tab-panel" id="tab-contracts">
-      <div class="card">
-        <h3>Ink Mainnet (57073) — 13/13 Blockscout Verified Contracts</h3>
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Contract</th>
-                <th>Live Mainnet Address</th>
-                <th>Explorer</th>
-              </tr>
-            </thead>
-            <tbody id="contractsTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top: 1.25rem;">
-        <div class="card-head-inline">
-          <h3>AI Agent Remote MCP Server (Zero-Setup Streamable HTTP)</h3>
-          <button class="btn btn-secondary" id="btnCopyMcp">Copy JSON</button>
-        </div>
-        <pre class="code-block" id="mcpConfigBlock">{
+            <p class="panel-muted">
+              No API key or local install required. Paste into your MCP client config:
+            </p>
+            <pre class="code-block" id="mcpConfigBlock">{
   "mcpServers": {
-    "agentflow-ink": {
+    "agentflow": {
       "url": "https://agentflow-ink.vercel.app/api/mcp"
     }
   }
 }</pre>
+            <div class="pill-list">
+              <span class="chip on">agentflow_get_ink_prices</span>
+              <span class="chip on">agentflow_quote_dex_swap</span>
+              <span class="chip on">agentflow_build_swap_tx</span>
+              <span class="chip">agentflow_get_account_info</span>
+              <span class="chip">agentflow_get_network_status</span>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-head-row">
+              <h3>Open-Source Multi-Chain DCA Bot</h3>
+              <a class="btn-sm" href="https://github.com/abujahaleth/agentflow-ink/tree/main/examples/ink-dca-bot" target="_blank" rel="noreferrer">View Code ↗</a>
+            </div>
+            <p class="panel-muted">
+              Run dry-run multi-DEX quotes ($0 gas) or schedule automated guarded swaps on Ink, Base, Arbitrum, or Optimism:
+            </p>
+            <pre class="code-block">git clone https://github.com/abujahaleth/agentflow-ink
+cd agentflow-ink && npm install
+
+# Safe dry-run quote ($0 gas)
+node examples/ink-dca-bot/index.mjs --chain base --in ETH --out USDC --amount 0.05
+
+# Live execution (with OPERATOR_PRIVATE_KEY in .env)
+node examples/ink-dca-bot/index.mjs --chain ink --in USDC --out ETH --amount 25 --execute</pre>
+            <div class="pill-list">
+              <span class="chip">MIT License</span>
+              <span class="chip">1-Click Native ETH</span>
+              <span class="chip">Max-USD Guardrail</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ERC-7579 SMART ACCOUNTS (INK) ==================== -->
+    <section class="view-panel" id="view-accounts">
+      <div class="section-wrap">
+        <div class="section-hero">
+          <h2>ERC-7579 Modular Agent Accounts on Ink</h2>
+          <p>
+            Provision non-custodial smart accounts with scoped SmartSessions, rolling 24h SpendingLimitHook caps, EIP-7702 readiness, and volume-tiered fee discounts.
+          </p>
+        </div>
+
+        <!-- Account Inspector -->
+        <div class="panel-card" style="margin-bottom: 1.25rem;">
+          <div class="card-head-row">
+            <h3>Inspect Live ERC-7579 Account (Ink Mainnet)</h3>
+            <a id="linkAccountExplorer" class="btn-sm" target="_blank" rel="noreferrer">Blockscout ↗</a>
+          </div>
+          <div class="input-inline">
+            <input
+              id="accountInput"
+              type="text"
+              class="text-input"
+              value="0xD265F4825Ed20E4eEA24317a8Bc33075948E2698"
+              placeholder="0x... (paste any AgentFlow smart account)"
+            />
+            <button class="btn-sm accent" id="btnRefreshAccount" type="button">Inspect</button>
+            <button class="btn-sm" id="btnUseMyWallet" type="button">My Wallet</button>
+          </div>
+
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <div class="mini-stat-label">Account Balance</div>
+              <div class="mini-stat-val" id="acctBalVal">—</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">Remaining 24h Cap</div>
+              <div class="mini-stat-val" id="acctLimitVal">—</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">Active Fee Tier</div>
+              <div class="mini-stat-val" id="acctTierVal">—</div>
+            </div>
+          </div>
+
+          <div class="pill-list" id="modulePills">
+            <span class="chip">Loading modules...</span>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-bottom: 1.25rem;">
+          <!-- Deploy New Smart Account -->
+          <div class="panel-card">
+            <h3>Deploy 5-Module Agent Account</h3>
+            <p class="panel-muted">
+              Atomically installs ECDSA, SmartSessions, LiquidityGasExecutor, AgentDeFiExecutor, and SpendingLimitHook in one Ink Mainnet transaction.
+            </p>
+            <div class="form-stack">
+              <div class="field">
+                <label>Operator / Bot Address (defaults to connected wallet)</label>
+                <input id="createOperator" class="text-input" placeholder="0x... (optional)" />
+              </div>
+              <div class="field">
+                <label>Daily Spending Cap (USDC.e)</label>
+                <input id="createDailyLimit" type="number" class="text-input" value="10000" min="1" />
+              </div>
+              <div class="field">
+                <label>Account Label (CREATE2 Salt)</label>
+                <input id="createSalt" class="text-input" placeholder="e.g. alpha-bot-1" />
+              </div>
+              <label class="checkbox-row">
+                <input id="createWhitelist" type="checkbox" checked />
+                <span>Enable Strict Target &amp; Recipient Whitelist</span>
+              </label>
+            </div>
+            <button class="swap-cta" style="height:46px; font-size:0.9rem;" id="btnCreateAccount" type="button">
+              Deploy on Ink Mainnet
+            </button>
+          </div>
+
+          <!-- Volume Fee Tiers -->
+          <div class="panel-card">
+            <h3>Volume-Tiered Swap Fees</h3>
+            <p class="panel-muted">
+              Cumulative volume automatically unlocks lower protocol fees across AgentFlow modules:
+            </p>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tier</th>
+                  <th>Min Volume</th>
+                  <th>Swap</th>
+                  <th>Vault / Bridge</th>
+                </tr>
+              </thead>
+              <tbody id="tierTableBody">
+                <tr><td colspan="4" class="panel-muted">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Verified Contracts -->
+        <div class="panel-card">
+          <div class="card-head-row">
+            <h3>Verified Ink Mainnet Contracts (13/13)</h3>
+            <a class="btn-sm" href="https://github.com/abujahaleth/agentflow-ink/blob/main/deployments/inkMainnet-57073.json" target="_blank" rel="noreferrer">Manifest JSON ↗</a>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Contract</th>
+                  <th>Address</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="contractsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    AgentFlow · ERC-4337 / ERC-7579 / EIP-7702 / SuperchainERC20 · Live on Ink Mainnet (Chain ID 57073)
+    AgentFlow · Ink · Base · Arbitrum · Optimism · Open-Source MIT
   </footer>
 
   <script type="module" src="./app.js"></script>
