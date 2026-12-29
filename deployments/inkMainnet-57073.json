@@ -49,5 +49,12 @@
     "InkPaymasterAdapter": "0x49054b529e76a44Aab4ea192F7166E18709E8065",
     "EIP7702DelegationHelper": "0xF48AA7FeD47B595a8799E4fA9b00c32ac98d2559",
     "AgentFlowSuperchainERC20": "0xb1568Fc49ad00f1e44EFB1De654f658A9b29e953"
+  },
+  "genesisAgentAccount": {
+    "address": "0xD265F4825Ed20E4eEA24317a8Bc33075948E2698",
+    "txHash": "0x089eda89b8ea39b89c329785d8379a5e948c8c5b21a41c5c5af6762c972a216f",
+    "blockNumber": 65053731,
+    "explorerUrl": "https://explorer.inkonchain.com/address/0xD265F4825Ed20E4eEA24317a8Bc33075948E2698",
+    "txUrl": "https://explorer.inkonchain.com/tx/0x089eda89b8ea39b89c329785d8379a5e948c8c5b21a41c5c5af6762c972a216f"
   }
 }
