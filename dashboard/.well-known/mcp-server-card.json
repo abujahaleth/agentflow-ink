@@ -2,21 +2,23 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   "name": "app.vercel.agentflow-ink/agentflow",
   "title": "AgentFlow Ink MCP Server",
-  "description": "10-tool MCP server for AgentFlow ERC-7579 & EIP-7702 modular smart accounts, SmartSessions, SpendingLimitHook guardrails, volume-tiered DeFi swaps/yield deposits (0.08% -> 0.02%), and SuperchainERC20 bridging on Ink Mainnet (57073).",
+  "description": "MCP server for AgentFlow ERC-7579 & EIP-7702 modular smart accounts, SmartSessions, SpendingLimitHook guardrails, volume-tiered DeFi swaps/yield deposits (0.08% -> 0.02%), and SuperchainERC20 bridging on Ink Mainnet (57073).",
   "version": "1.0.0",
   "websiteUrl": "https://agentflow-ink.vercel.app",
   "repository": {
     "url": "https://github.com/abujahaleth/agentflow-ink",
     "source": "github"
   },
-  "packages": [
+  "remotes": [
     {
-      "registryType": "npm",
-      "identifier": "@agentflow/mcp-server",
-      "version": "1.0.0",
-      "transport": {
-        "type": "stdio"
-      }
+      "type": "streamable-http",
+      "url": "https://agentflow-ink.vercel.app/api/mcp",
+      "supportedProtocolVersions": [
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26",
+        "2024-11-05"
+      ]
     }
   ]
 }
