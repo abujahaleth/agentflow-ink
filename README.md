@@ -1,15 +1,15 @@
-# AgentFlow — ERC-7579 Modular Smart Accounts & Liquidity Engine on Ink L2
+# AgentFlow — Multi-Chain DEX Swap Aggregator, ERC-7579 Smart Accounts & AI Agent MCP (`Ink · Base · Arbitrum · OP`)
 
-[![Ink Mainnet](https://img.shields.io/badge/Ink%20Mainnet-57073-7c3aed)](https://explorer.inkonchain.com)
-[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-agentflow--ink.vercel.app-06b6d4)](https://agentflow-ink.vercel.app)
-[![Verified](https://img.shields.io/badge/Blockscout%20Verified-13%2F13-10b981)](deployments/inkMainnet-57073.json)
+[![Chains](https://img.shields.io/badge/Multi--Chain-Ink%20%7C%20Base%20%7C%20Arbitrum%20%7C%20OP-7c3aed)](https://agentflow-ink.vercel.app)
+[![Live App](https://img.shields.io/badge/Live%20Swap%20%26%20Control%20Center-agentflow--ink.vercel.app-06b6d4)](https://agentflow-ink.vercel.app)
+[![Verified](https://img.shields.io/badge/Ink%20Verified-13%2F13-10b981)](deployments/inkMainnet-57073.json)
 [![Tests](https://img.shields.io/badge/Tests-28%2F28%20Passing-10b981)](#quick-start)
 [![Glama MCP Server](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink/badges/score.svg)](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**AgentFlow (`v1.2.0`)** is a live **Multi-DEX Swap Aggregator**, **ERC-4337 + ERC-7579 + EIP-7702** modular smart account suite, and **Zero-Setup MCP Server** deployed on **Ink Mainnet (`57073`)**.
+**AgentFlow (`v1.3.0`)** is a live **Multi-Chain DEX Swap Aggregator** across **Ink (`57073`), Base (`8453`), Arbitrum One (`42161`), and OP Mainnet (`10`)**, combined with **ERC-4337 + ERC-7579 + EIP-7702** modular smart accounts (13/13 verified on Ink Mainnet) and a **Zero-Setup MCP Server** for autonomous AI agents.
 
-Execute **1-click Native `ETH` & ERC-20 swaps** (`ETH`, `USDC`, `USDC.e`, `USD₮0`, `USDG`, `WETH`, `kBTC`) across **Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3, Curve & InkySwap** at **0.08% → 0.02%** (10x cheaper than MetaMask), and give autonomous AI agents bounded, verifiable on-chain autonomy — **without ever handing over a master private key or stranding bots with 0 ETH**.
+Execute **1-click Native `ETH` & ERC-20 swaps** (`ETH`, `USDC`, `USDC.e`, `USDT`/`USD₮0`, `WETH`, `kBTC`/`cbBTC`/`WBTC`, `AERO`, `ARB`, `OP`) at **0.08% → 0.02%** (10x cheaper than MetaMask's `0.875%`), and give autonomous AI agents bounded, verifiable on-chain autonomy — **without ever handing over a master private key or stranding bots with 0 ETH**.
 
 ---
 
@@ -61,8 +61,8 @@ npm test
 npm run agent:demo
 ```
 
-### 2. AI Agent MCP Server — Live Multi-DEX Routing & Prices (Remote HTTP & Local stdio)
-Connect Claude Desktop, Cursor, Antigravity, or any MCP-compatible AI agent directly to Ink Mainnet (`57073`) with zero setup via our hosted Streamable HTTP endpoint (**7 tools**) — including **live Ink token prices**, **1-click Native `ETH` & ERC-20 multi-DEX quotes**, and **ready swap calldata** across **Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3, Curve & InkySwap** (`ETH`, `USDC`, `USDC.e`, `USD₮0`, `USDG`, `WETH`, `kBTC`):
+### 2. AI Agent MCP Server — 4-Chain Live Multi-DEX Routing & Prices (`Ink · Base · Arbitrum · OP`)
+Connect Claude Desktop, Cursor, Antigravity, or any MCP-compatible AI agent with zero setup via our hosted Streamable HTTP endpoint (**7 tools**) — supporting **`chain: "ink" | "base" | "arbitrum" | "optimism"`** for live token prices, 1-click Native `ETH` & ERC-20 multi-DEX quotes, and ready swap calldata:
 
 - **Remote MCP Endpoint (No Auth Required):** `https://agentflow-ink.vercel.app/api/mcp`
 - **AI Catalog Manifest:** `https://agentflow-ink.vercel.app/.well-known/ai-catalog.json`
@@ -84,13 +84,14 @@ npm install
 npm run build
 ```
 
-### 3. Open-Source Autonomous Ink Mainnet DCA Bot (`examples/ink-dca-bot/`)
-Run a live multi-DEX price quote dry-run (`$0` gas) or schedule automated guarded DCA swaps (supports Native `ETH` & ERC-20s) on Ink Mainnet:
+### 3. Open-Source Multi-Chain Autonomous DCA Bot (`examples/ink-dca-bot/`)
+Run a live multi-DEX price quote dry-run (`$0` gas) or schedule automated guarded DCA swaps across **Ink, Base, Arbitrum, and Optimism**:
 ```bash
 npm run bot:dca
-# Custom pair (Native ETH or ERC-20):
-node examples/ink-dca-bot/index.mjs --in ETH --out USDC --amount 0.05
-node examples/ink-dca-bot/index.mjs --in USDC --out WETH --amount 100
+# Custom chain & pair (Native ETH or ERC-20):
+node examples/ink-dca-bot/index.mjs --chain base --in ETH --out USDC --amount 0.05
+node examples/ink-dca-bot/index.mjs --chain arbitrum --in USDC --out WBTC --amount 100
+node examples/ink-dca-bot/index.mjs --chain optimism --in ETH --out OP --amount 0.05
 ```
 
 #### Try & Inspect on Glama

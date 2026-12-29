@@ -9,20 +9,24 @@ All copy below reflects **AgentFlow v1.2.0** live on **Ink Mainnet (`57073`)**:
 
 ---
 
-## 1. X (`@AgentFlowInk`) — v1.2.0 Feature Announcement Post (Ready for Next Day)
+## 1. X (`@AgentFlowInk`) — v1.3.0 Multi-Chain Launch Post (Ready for Tomorrow!)
 
-> AgentFlow v1.2.0 is LIVE on @inkonchain Mainnet (57073) ⚡
+> AgentFlow v1.3.0 is now LIVE across 4 EVM chains ⚡
 >
-> Now with 1-Click Native ETH + Multi-DEX Swaps (Uniswap V4, Aero & Velodrome Slipstream, Curve, InkySwap) at 0.08% (10x cheaper than MetaMask), live Ink prices via Remote MCP & an open-source DCA bot.
+> 1-Click Native ETH & ERC-20 Multi-DEX Swaps at 0.08% (10x cheaper than MetaMask) + Zero-Setup AI Agent MCP on:
+> • @inkonchain
+> • @base
+> • @arbitrum
+> • @Optimism
 >
 > 🔁 Swap: https://agentflow-ink.vercel.app
 > 🌐 Glama: https://glama.ai/mcp/servers/abujahaleth/agentflow-ink
 
 ---
 
-## 2. X (`@AgentFlowInk`) — Optional Updated Bio (156 / 160 chars)
+## 2. X (`@AgentFlowInk`) — Multi-Chain Bio (151 / 160 chars)
 
-> Live Multi-DEX Swap (0.08%), ERC-7579 Smart Accounts & Zero-Setup MCP for AI Agents on @inkonchain Mainnet (57073). 13/13 verified · MIT · Built for bots ⚡
+> Multi-Chain DEX Swap (0.08%) on @inkonchain @base @arbitrum @Optimism + ERC-7579 Smart Accounts & Zero-Setup MCP for AI Agents. 13/13 verified · MIT ⚡
 
 ---
 

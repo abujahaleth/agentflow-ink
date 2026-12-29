@@ -1,13 +1,13 @@
-# AgentFlow Ink MCP Server (`@agentflow/mcp-server` v1.2.0)
+# AgentFlow Multi-Chain MCP Server (`@agentflow/mcp-server` v1.3.0)
 
 [![Glama MCP Server](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink/badges/score.svg)](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink)
 
-Model Context Protocol (MCP) server connecting AI agents (Claude Desktop, Cursor, Antigravity, OpenAI/Gemini agents, ElizaOS, custom bots) directly to **Ink Mainnet (`57073`)**:
+Model Context Protocol (MCP) server connecting AI agents (Claude Desktop, Cursor, Antigravity, OpenAI/Gemini agents, ElizaOS, custom bots) directly to **Ink (`57073`), Base (`8453`), Arbitrum One (`42161`), and OP Mainnet (`10`)**:
 
-- **Live Multi-DEX Swap Aggregation:** Quotes and builds ready-to-execute swaps across **Uniswap V4, Aero Slipstream, Velodrome Slipstream, Uniswap V3, Curve & InkySwap** via audited KyberSwap `MetaAggregationRouterV2` (`0x6131B5fae19EA4f9D964eAc0408E4408b66337b5`).
-- **1-Click Native `ETH` + Canonical Ink Tokens:** Supports `ETH` (no ERC-20 approval required), `USDC`, `USDC.e`, `USD₮0`, `USDG`, `WETH`, `kBTC`, or any `0x` ERC-20 token on Ink Mainnet.
-- **Volume-Tiered Low Fees:** `0.08% → 0.05% → 0.02%` (10x+ cheaper than MetaMask Swap `0.875%`), automatically routed on-chain to `AgentFlowRevenueVault`.
-- **ERC-4337 / ERC-7579 / EIP-7702 Smart Accounts:** Inspect, deploy, and execute through `SmartSessionsValidator`, `SpendingLimitHook`, `LiquidityGasExecutor`, `AgentDeFiExecutor`, and `SuperchainTokenBridge`.
+- **4-Chain Live Multi-DEX Swap Aggregation:** Pass `chain: "ink" | "base" | "arbitrum" | "optimism"` to quote and build swaps across Uniswap V3/V4, Aerodrome/Aero Slipstream, Velodrome Slipstream, Curve, Camelot & InkySwap via audited KyberSwap `MetaAggregationRouterV2` (`0x6131B5fae19EA4f9D964eAc0408E4408b66337b5`).
+- **1-Click Native `ETH` + Canonical Tokens:** Supports `ETH` (no ERC-20 approval required), `USDC`, `USDC.e`, `USDT`/`USD₮0`, `USDG`, `WETH`, `kBTC`, `cbBTC`, `WBTC`, `AERO`, `ARB`, `OP`, or any `0x` ERC-20 token.
+- **Volume-Tiered Low Fees:** `0.08% → 0.05% → 0.02%` (10x+ cheaper than MetaMask Swap `0.875%`).
+- **ERC-4337 / ERC-7579 / EIP-7702 Smart Accounts (Ink Mainnet):** Inspect, deploy, and execute through `SmartSessionsValidator`, `SpendingLimitHook`, `LiquidityGasExecutor`, `AgentDeFiExecutor`, and `SuperchainTokenBridge`.
 
 ---
 
