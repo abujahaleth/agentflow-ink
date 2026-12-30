@@ -66,6 +66,7 @@ Connect Claude Desktop, Cursor, Antigravity, or any MCP-compatible AI agent with
 
 - **Remote MCP Endpoint (No Auth Required):** `https://agentflow-ink.vercel.app/api/mcp`
 - **AI Catalog Manifest:** `https://agentflow-ink.vercel.app/.well-known/ai-catalog.json`
+- **1-Click Install:** [Add to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=agentflow&config=eyJ1cmwiOiJodHRwczovL2FnZW50Zmxvdy1pbmsudmVyY2VsLmFwcC9hcGkvbWNwIn0=) · [Add to VS Code](vscode:mcp/install?%7B%22name%22%3A%22agentflow%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fagentflow-ink.vercel.app%2Fapi%2Fmcp%22%7D)
 
 ```json
 {
