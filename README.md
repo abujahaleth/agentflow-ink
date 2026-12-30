@@ -4,10 +4,13 @@
 [![Live App](https://img.shields.io/badge/Live%20Swap%20%26%20Control%20Center-agentflow--ink.vercel.app-06b6d4)](https://agentflow-ink.vercel.app)
 [![Verified](https://img.shields.io/badge/Ink%20Verified-13%2F13-10b981)](deployments/inkMainnet-57073.json)
 [![Tests](https://img.shields.io/badge/Tests-28%2F28%20Passing-10b981)](#quick-start)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-v1.3.1%20Live-10b981)](https://registry.modelcontextprotocol.io/v0/servers?search=agentflow-ink)
 [![Glama MCP Server](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink/badges/score.svg)](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink)
+[![Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.abujahaleth/agentflow-ink/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.abujahaleth/agentflow-ink)
+[![Grok Build Directory](https://img.shields.io/badge/Grok%20Build-Published-7c3aed)](https://grok-build.directory/plugins/agentflow-1)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**AgentFlow (`v1.3.0`)** is a live **Multi-Chain DEX Swap Aggregator** across **Ink (`57073`), Base (`8453`), Arbitrum One (`42161`), and OP Mainnet (`10`)**, combined with **ERC-4337 + ERC-7579 + EIP-7702** modular smart accounts (13/13 verified on Ink Mainnet) and a **Zero-Setup MCP Server** for autonomous AI agents.
+**AgentFlow (`v1.3.1`)** is a live **Multi-Chain DEX Swap Aggregator** across **Ink (`57073`), Base (`8453`), Arbitrum One (`42161`), and OP Mainnet (`10`)**, combined with **ERC-4337 + ERC-7579 + EIP-7702** modular smart accounts (13/13 verified on Ink Mainnet) and a **Zero-Setup MCP Server** for autonomous AI agents.
 
 Execute **1-click Native `ETH` & ERC-20 swaps** (`ETH`, `USDC`, `USDC.e`, `USDT`/`USD₮0`, `WETH`, `kBTC`/`cbBTC`/`WBTC`, `AERO`, `ARB`, `OP`) at **0.08% → 0.02%** (10x cheaper than MetaMask's `0.875%`), and give autonomous AI agents bounded, verifiable on-chain autonomy — **without ever handing over a master private key or stranding bots with 0 ETH**.
 
