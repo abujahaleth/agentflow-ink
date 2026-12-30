@@ -257,123 +257,245 @@ async function fetchKyberRoute(chainCfg, tokenInAddr, tokenOutAddr, amountInRaw,
 const TOOLS = [
   {
     name: "agentflow_get_network_status",
+    title: "Get Multi-Chain Network & Protocol Status",
     description:
-      "Returns live Ink Mainnet (57073) block number, gas price, all 4 supported swap chains (Ink, Base, Arbitrum, Optimism), volume fee tiers (0.08% -> 0.02%), and all 13 verified AgentFlow Ink contracts.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
-    inputSchema: { type: "object", properties: {} },
+      "Read-only status query returning live Ink Mainnet (57073) block number and gas price, all 4 supported swap chains (Ink, Base, Arbitrum One, OP Mainnet) with token lists, volume-tiered fee schedule (0.08% to 0.02%), and all 13 verified AgentFlow Ink contracts.",
+    annotations: {
+      title: "Get Multi-Chain Network & Protocol Status",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
     name: "agentflow_get_ink_prices",
+    title: "Get Multi-Chain Live DEX Token Prices",
     description:
-      "Fetches real-time executable token prices in USD directly from live multi-DEX liquidity on Ink, Base, Arbitrum, or Optimism (defaults to Ink).",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      "Read-only real-time token price feed in USD sourced from executable multi-DEX liquidity on Ink (57073), Base (8453), Arbitrum One (42161), or OP Mainnet (10). Returns USD reference prices with zero API keys required.",
+    annotations: {
+      title: "Get Multi-Chain Live DEX Token Prices",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
         chain: {
           type: "string",
           enum: ["ink", "base", "arbitrum", "optimism"],
-          description: "Target EVM chain (default: 'ink')",
+          default: "ink",
+          description:
+            "Target EVM L2 chain to fetch live DEX prices from: 'ink' (57073), 'base' (8453), 'arbitrum' (42161), or 'optimism' (10). Defaults to 'ink'.",
         },
       },
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_quote_dex_swap",
+    title: "Quote Multi-Chain DEX Swap Route",
     description:
-      "Fetches a live multi-DEX aggregated swap quote across Ink (57073), Base (8453), Arbitrum (42161), or Optimism (10) — supports 1-click Native ETH and ERC-20 tokens with exact output, USD value, DEX routes, AgentFlow tiered protocol fee (0.08% -> 0.02%), and savings vs MetaMask (0.875%).",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      "Read-only multi-DEX swap aggregator quote across Ink (57073), Base (8453), Arbitrum One (42161), and OP Mainnet (10). Supports 1-click Native ETH and ERC-20 symbols or 0x addresses, returning expected output, USD values, DEX route splits, AgentFlow tiered protocol fee (0.08% to 0.02%), and fee savings compared to MetaMask (0.875%).",
+    annotations: {
+      title: "Quote Multi-Chain DEX Swap Route",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
         chain: {
           type: "string",
           enum: ["ink", "base", "arbitrum", "optimism"],
-          description: "Target EVM network: 'ink' (default), 'base', 'arbitrum', or 'optimism'",
+          default: "ink",
+          description:
+            "Target EVM L2 network: 'ink' (57073), 'base' (8453), 'arbitrum' (42161), or 'optimism' (10). Defaults to 'ink'.",
         },
         tokenIn: {
           type: "string",
-          description: "Input token symbol (e.g. ETH, USDC, USDT, WETH, kBTC, cbBTC, WBTC, AERO, ARB, OP) or 0x address",
+          description:
+            "Input token symbol (e.g. 'ETH', 'USDC', 'USDT', 'WETH', 'kBTC', 'cbBTC', 'WBTC', 'AERO', 'ARB', 'OP') or any 0x-prefixed ERC-20 address on the selected chain.",
         },
         tokenOut: {
           type: "string",
-          description: "Output token symbol or 0x ERC-20 address",
+          description:
+            "Output token symbol (e.g. 'USDC', 'ETH', 'WETH', 'WBTC') or any 0x-prefixed ERC-20 address on the selected chain.",
         },
         amountIn: {
           type: "string",
-          description: "Human-readable gross input amount (e.g. '100' or '0.1')",
+          description:
+            "Human-readable gross input token amount as a decimal string (e.g. '100' or '0.1').",
         },
         account: {
           type: "string",
-          description: "Optional 0x wallet/agent address for on-chain volume fee tier (default Tier 0: 0.08%)",
+          description:
+            "Optional 0x-prefixed wallet or agent address used to resolve on-chain volume fee tier discounts (defaults to Tier 0: 0.08%).",
         },
       },
       required: ["tokenIn", "tokenOut", "amountIn"],
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_build_swap_tx",
+    title: "Build Ready-to-Sign Multi-Chain Swap Transaction",
     description:
-      "Builds ready-to-sign multi-DEX swap calldata on Ink (57073), Base (8453), Arbitrum (42161), or Optimism (10) — 1-click Native ETH swap (no approval needed) or ERC-20 approve + KyberSwap MetaAggregationRouterV2 swap with slippage protection and automatic AgentFlow tiered fee routing.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      "Read-only calldata builder (does not broadcast or require private keys) for multi-DEX swaps on Ink (57073), Base (8453), Arbitrum One (42161), and OP Mainnet (10). Returns unsigned router address, ETH value, optional ERC-20 approve transaction, and encoded KyberSwap MetaAggregationRouterV2 calldata with slippage protection and automatic AgentFlow tiered fee routing.",
+    annotations: {
+      title: "Build Ready-to-Sign Multi-Chain Swap Transaction",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
         chain: {
           type: "string",
           enum: ["ink", "base", "arbitrum", "optimism"],
-          description: "Target EVM network: 'ink' (default), 'base', 'arbitrum', or 'optimism'",
+          default: "ink",
+          description:
+            "Target EVM L2 network: 'ink' (57073), 'base' (8453), 'arbitrum' (42161), or 'optimism' (10). Defaults to 'ink'.",
         },
-        tokenIn: { type: "string", description: "Input token symbol or 0x ERC-20 address" },
-        tokenOut: { type: "string", description: "Output token symbol or 0x ERC-20 address" },
-        amountIn: { type: "string", description: "Human-readable gross input amount (e.g. '50' or '0.05')" },
-        sender: { type: "string", description: "0x address executing the swap (EOA or ERC-7579 smart account)" },
-        recipient: { type: "string", description: "Optional 0x output recipient address (defaults to sender)" },
-        slippageBps: { type: "number", description: "Slippage tolerance in bps (default 50 = 0.50%, max 500)" },
+        tokenIn: {
+          type: "string",
+          description:
+            "Input token symbol (e.g. 'ETH', 'USDC', 'WETH') or 0x-prefixed ERC-20 contract address.",
+        },
+        tokenOut: {
+          type: "string",
+          description:
+            "Output token symbol or 0x-prefixed ERC-20 contract address to receive.",
+        },
+        amountIn: {
+          type: "string",
+          description:
+            "Human-readable gross input amount as a decimal string (e.g. '50' or '0.05').",
+        },
+        sender: {
+          type: "string",
+          description:
+            "0x-prefixed EVM wallet address (EOA or ERC-7579 smart account) that will sign and submit the swap transaction.",
+        },
+        recipient: {
+          type: "string",
+          description:
+            "Optional 0x-prefixed EVM address receiving the swapped output tokens. Defaults to sender.",
+        },
+        slippageBps: {
+          type: "number",
+          minimum: 1,
+          maximum: 500,
+          default: 50,
+          description:
+            "Maximum acceptable slippage tolerance in basis points (1 bps = 0.01%; e.g. 50 = 0.50%). Allowed range: 1 to 500. Defaults to 50.",
+        },
       },
       required: ["tokenIn", "tokenOut", "amountIn", "sender"],
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_get_account_info",
+    title: "Inspect Multi-Chain Wallet or Agent Account",
     description:
-      "Reads live Native ETH, Native USDC, and custom ERC-20 balances plus contract deployment status on Ink, Base, Arbitrum, or Optimism.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      "Read-only account inspector returning live Native ETH, Native USDC, and custom ERC-20 token balances plus contract deployment status on Ink (57073), Base (8453), Arbitrum One (42161), or OP Mainnet (10).",
+    annotations: {
+      title: "Inspect Multi-Chain Wallet or Agent Account",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        chain: { type: "string", enum: ["ink", "base", "arbitrum", "optimism"], description: "Target chain (default: 'ink')" },
-        account: { type: "string", description: "0x EVM address" },
-        token: { type: "string", description: "Optional token symbol or 0x address (defaults to USDC)" },
+        chain: {
+          type: "string",
+          enum: ["ink", "base", "arbitrum", "optimism"],
+          default: "ink",
+          description:
+            "Target EVM L2 chain to inspect: 'ink' (57073), 'base' (8453), 'arbitrum' (42161), or 'optimism' (10). Defaults to 'ink'.",
+        },
+        account: {
+          type: "string",
+          description: "0x-prefixed EVM wallet or ERC-7579 smart account address (42 characters).",
+        },
+        token: {
+          type: "string",
+          description:
+            "Optional ERC-20 token symbol (e.g. 'USDT', 'WETH') or 0x contract address to check balance for. Defaults to native USDC on the selected chain.",
+        },
       },
       required: ["account"],
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_quote_fee",
+    title: "Quote Volume-Tiered Protocol Fee",
     description:
-      "Quotes the live on-chain volume-tiered protocol fee and net amount on Ink Mainnet for swap, vault, or liquidity actions.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      "Read-only on-chain calculation of the volume-discounted AgentFlow protocol fee and net post-fee amount on Ink Mainnet for swap, vault, or liquidity operations.",
+    annotations: {
+      title: "Quote Volume-Tiered Protocol Fee",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        account: { type: "string", description: "Agent account address (0x...)" },
-        actionType: { type: "string", enum: ["swap", "vault", "liquidity"] },
-        amountUsd: { type: "number", description: "Gross order size in USD/USDC" },
+        account: {
+          type: "string",
+          description:
+            "0x-prefixed EVM agent account or wallet address whose on-chain volume fee tier should be queried.",
+        },
+        actionType: {
+          type: "string",
+          enum: ["swap", "vault", "liquidity"],
+          description:
+            "Operation category determining the fee schedule: 'swap' for DEX swaps, 'vault' for ERC-4626 yield deposits, or 'liquidity' for autonomous transfers.",
+        },
+        amountUsd: {
+          type: "number",
+          minimum: 0,
+          description: "Gross order value in USD/USDC (e.g. 1000 for $1,000).",
+        },
       },
       required: ["account", "actionType", "amountUsd"],
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_get_revenue_stats",
+    title: "Get Protocol Revenue Stats",
     description:
-      "Reads live protocol revenue across Ink Mainnet AgentFlowRevenueVault (ETH, USDC, USDC.e, USDT0, WETH) and direct multi-chain Protocol Treasury balances on Base, Arbitrum, and Optimism.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      "Read-only query of live protocol fee balances across Ink Mainnet AgentFlowRevenueVault (ETH, USDC, USDC.e, USDT0, WETH) and multi-chain protocol treasury balances on Base, Arbitrum One, and OP Mainnet.",
+    annotations: {
+      title: "Get Protocol Revenue Stats",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        token: { type: "string", description: "Optional token symbol or 0x address on Ink (defaults to USDC)" },
+        token: {
+          type: "string",
+          description:
+            "Optional Ink Mainnet token symbol (e.g. 'USDC', 'USDT0', 'WETH') or 0x contract address to inspect. Defaults to Ink Mainnet USDC.",
+        },
       },
+      additionalProperties: false,
     },
   },
 ];

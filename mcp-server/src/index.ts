@@ -213,190 +213,563 @@ function requireSigner(): ethers.Wallet {
 const TOOLS = [
   {
     name: "agentflow_get_network_status",
+    title: "Get Ink L2 Network & Protocol Status",
     description:
-      "Returns live Ink L2 network status (block, gas price), 3-tier volume fee schedule, and all 13 verified AgentFlow contract addresses.",
-    inputSchema: { type: "object", properties: {} },
+      "Read-only status check for Ink L2 Mainnet (chain ID 57073). Returns the latest block number, live gas price in Gwei, active 3-tier volume fee schedule (0.08% to 0.02%), whether a local signer is configured for write operations, and all 13 Sourcify-verified AgentFlow smart contract addresses. Use this first to verify connectivity and inspect contract deployments.",
+    annotations: {
+      title: "Get Ink L2 Network & Protocol Status",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
   },
   {
     name: "agentflow_get_account_info",
+    title: "Inspect ERC-7579 Agent Account",
     description:
-      "Inspects an ERC-7579 AgentFlow smart account on Ink L2: ETH/token balance, installed modules, remaining daily spending limit, volume-based fee tier, and EIP-7702 delegation status.",
+      "Read-only inspection of an ERC-7579 AgentFlow smart account on Ink Mainnet (chain ID 57073). Returns native ETH and ERC-20 token balances, installed ERC-7579 validator/executor/hook modules, remaining daily spending cap from SpendingLimitHook, cumulative volume, active discounted fee tier, and EIP-7702 delegation status.",
+    annotations: {
+      title: "Inspect ERC-7579 Agent Account",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        account: { type: "string", description: "ERC-7579 AgentFlow account address (0x...)" },
-        token: { type: "string", description: "Optional ERC-20 token address (defaults to Ink Mainnet USDC.e)" },
+        account: {
+          type: "string",
+          description:
+            "Checksummed or lowercase 0x-prefixed EVM address of the ERC-7579 AgentFlow smart account on Ink Mainnet (42 characters, e.g. '0xD265F4825Ed20E4eEA24317a8Bc33075948E2698').",
+        },
+        token: {
+          type: "string",
+          description:
+            "Optional 0x-prefixed ERC-20 token contract address on Ink Mainnet to query balance and spending limit for. Defaults to Ink Mainnet USDC.e.",
+        },
       },
       required: ["account"],
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_get_revenue_stats",
+    title: "Get Protocol Revenue Stats",
     description:
-      "Reads live protocol revenue accumulated and distributed across AgentFlowRevenueVault, LiquidityGasExecutor, and InkPaymasterAdapter.",
+      "Read-only query of live on-chain protocol fees accumulated and distributed across AgentFlowRevenueVault, LiquidityGasExecutor, and InkPaymasterAdapter on Ink Mainnet. Returns pending uncollected balances, total distributed revenue, and configured recipient split shares.",
+    annotations: {
+      title: "Get Protocol Revenue Stats",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        token: { type: "string", description: "Optional ERC-20 revenue token address (defaults to Ink Mainnet USDC.e)" },
+        token: {
+          type: "string",
+          description:
+            "Optional 0x-prefixed ERC-20 revenue token address on Ink Mainnet. Defaults to Ink Mainnet USDC.e.",
+        },
       },
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_quote_fee",
+    title: "Quote Volume-Tiered Protocol Fee",
     description:
-      "Quotes the exact on-chain discounted protocol fee and net amount for an autonomous agent account.",
+      "Read-only on-chain calculation of the exact volume-discounted AgentFlow protocol fee and net post-fee amount for an autonomous agent account on Ink Mainnet. Queries AgentFlowFeeTierManager for the account's active tier.",
+    annotations: {
+      title: "Quote Volume-Tiered Protocol Fee",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        account: { type: "string", description: "Agent account address (0x...)" },
-        actionType: { type: "string", enum: ["swap", "vault", "liquidity"] },
-        amount: { type: "string", description: "Human-readable token amount, e.g. '1000'" },
-        decimals: { type: "number", description: "Token decimals (default 6)" },
+        account: {
+          type: "string",
+          description:
+            "0x-prefixed EVM address of the agent smart account or wallet whose cumulative volume tier should be queried (e.g. '0xD265F4825Ed20E4eEA24317a8Bc33075948E2698').",
+        },
+        actionType: {
+          type: "string",
+          enum: ["swap", "vault", "liquidity"],
+          description:
+            "Protocol operation category used to select the fee schedule: 'swap' for DEX swaps, 'vault' for ERC-4626 yield deposits, or 'liquidity' for autonomous rebalancing transfers.",
+        },
+        amount: {
+          type: "string",
+          description:
+            "Human-readable gross token amount as a decimal string before fee deduction (e.g. '1000' or '250.5').",
+        },
+        decimals: {
+          type: "number",
+          minimum: 0,
+          maximum: 18,
+          default: 6,
+          description:
+            "ERC-20 token decimal precision used to scale 'amount' into base units (e.g. 6 for USDC/USDT, 18 for WETH/ETH). Defaults to 6.",
+        },
       },
       required: ["account", "actionType", "amount"],
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_create_agent_account",
+    title: "Deploy ERC-7579 Agent Smart Account",
     description:
-      "Deploys a new ERC-7579 AgentFlow smart account on Ink L2 with ECDSAValidator, SmartSessions, LiquidityGasExecutor, AgentDeFiExecutor, and SpendingLimitHook.",
+      "On-chain write operation (requires OPERATOR_PRIVATE_KEY or DEPLOYER_PRIVATE_KEY). Deploys a deterministic CREATE2 ERC-7579 AgentFlow smart account on Ink Mainnet pre-installed with ECDSAValidator, SmartSessions, LiquidityGasExecutor, AgentDeFiExecutor, and SpendingLimitHook with a configurable daily cap and recipient whitelist. Returns the deployed account address and transaction hash.",
+    annotations: {
+      title: "Deploy ERC-7579 Agent Smart Account",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        ownerAddress: { type: "string" },
-        operatorAddress: { type: "string" },
-        sessionKeyAddress: { type: "string" },
-        dailyLimitAmount: { type: "string", description: "Daily spending cap (default '10000')" },
-        token: { type: "string" },
-        whitelistEnabled: { type: "boolean" },
-        whitelistedRecipients: { type: "array", items: { type: "string" } },
-        saltLabel: { type: "string" },
+        ownerAddress: {
+          type: "string",
+          description:
+            "Optional 0x-prefixed EVM address that owns the smart account and controls ECDSA validation. Defaults to the configured signer address.",
+        },
+        operatorAddress: {
+          type: "string",
+          description:
+            "Optional 0x-prefixed EVM address authorized to trigger automated executor operations. Defaults to ownerAddress.",
+        },
+        sessionKeyAddress: {
+          type: "string",
+          description:
+            "Optional 0x-prefixed EVM address registered as a scoped SmartSessions key for delegated agent signing. Defaults to operatorAddress.",
+        },
+        dailyLimitAmount: {
+          type: "string",
+          default: "10000",
+          description:
+            "Human-readable 24-hour maximum spend cap enforced by SpendingLimitHook in token units (e.g. '10000' for 10,000 USDC.e). Defaults to '10000'.",
+        },
+        token: {
+          type: "string",
+          description:
+            "Optional 0x-prefixed ERC-20 token contract address on Ink Mainnet governed by the daily spending limit. Defaults to Ink Mainnet USDC.e.",
+        },
+        whitelistEnabled: {
+          type: "boolean",
+          default: true,
+          description:
+            "Whether SpendingLimitHook restricts outgoing transfers exclusively to whitelistedRecipients. Defaults to true for safety.",
+        },
+        whitelistedRecipients: {
+          type: "array",
+          items: { type: "string" },
+          description:
+            "Optional array of 0x-prefixed EVM recipient addresses initially allowed when whitelistEnabled is true.",
+        },
+        saltLabel: {
+          type: "string",
+          description:
+            "Optional human-readable label hashed into the CREATE2 deployment salt for deterministic account generation (e.g. 'treasury-agent-v1'). Defaults to a timestamped label.",
+        },
       },
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_rebalance_liquidity",
+    title: "Execute Autonomous Liquidity Rebalance",
     description:
-      "Executes an autonomous ERC-20 liquidity transfer via LiquidityGasExecutor with automatic volume-tiered fee deduction and SpendingLimitHook enforcement.",
+      "On-chain write operation (requires OPERATOR_PRIVATE_KEY or DEPLOYER_PRIVATE_KEY). Executes an ERC-20 liquidity transfer from an Ink Mainnet ERC-7579 AgentFlow account via LiquidityGasExecutor, automatically enforcing SpendingLimitHook caps and routing the volume-tiered protocol fee to AgentFlowRevenueVault. Returns transaction hash and gas metrics.",
+    annotations: {
+      title: "Execute Autonomous Liquidity Rebalance",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        account: { type: "string" },
-        destination: { type: "string" },
-        amount: { type: "string" },
-        token: { type: "string" },
-        decimals: { type: "number" },
+        account: {
+          type: "string",
+          description:
+            "0x-prefixed EVM address of the source ERC-7579 AgentFlow smart account on Ink Mainnet.",
+        },
+        destination: {
+          type: "string",
+          description:
+            "0x-prefixed EVM recipient address receiving the net rebalanced tokens (must be whitelisted if SpendingLimitHook whitelist is enabled).",
+        },
+        amount: {
+          type: "string",
+          description:
+            "Human-readable gross token amount to rebalance as a decimal string (e.g. '500' or '12.5').",
+        },
+        token: {
+          type: "string",
+          description:
+            "Optional 0x-prefixed ERC-20 token contract address on Ink Mainnet to transfer. Defaults to Ink Mainnet USDC.e.",
+        },
+        decimals: {
+          type: "number",
+          minimum: 0,
+          maximum: 18,
+          default: 6,
+          description:
+            "Token decimal precision used to parse 'amount' into base units (e.g. 6 for USDC.e, 18 for WETH). Defaults to 6.",
+        },
       },
       required: ["account", "destination", "amount"],
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_execute_swap",
+    title: "Execute Agent Smart Account DEX Swap",
     description:
-      "Executes a slippage-protected DEX swap via AgentDeFiExecutor with automatic volume-tiered fee streaming into AgentFlowRevenueVault.",
+      "On-chain write operation (requires OPERATOR_PRIVATE_KEY or DEPLOYER_PRIVATE_KEY). Executes a slippage-protected multi-hop ERC-20 DEX swap from an ERC-7579 AgentFlow smart account on Ink Mainnet through AgentDeFiExecutor, streaming the volume-tiered protocol fee directly into AgentFlowRevenueVault. For multi-chain swaps with automatic KyberSwap routing and dry-run calldata generation, prefer agentflow_smart_swap.",
+    annotations: {
+      title: "Execute Agent Smart Account DEX Swap",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        account: { type: "string" },
-        router: { type: "string" },
-        path: { type: "array", items: { type: "string" } },
-        amountIn: { type: "string" },
-        minAmountOut: { type: "string" },
-        decimalsIn: { type: "number" },
-        decimalsOut: { type: "number" },
-        deadlineSecondsFromNow: { type: "number" },
+        account: {
+          type: "string",
+          description:
+            "0x-prefixed EVM address of the ERC-7579 AgentFlow smart account executing the swap on Ink Mainnet.",
+        },
+        router: {
+          type: "string",
+          description:
+            "0x-prefixed EVM address of the Uniswap V2-compatible DEX router contract on Ink Mainnet.",
+        },
+        path: {
+          type: "array",
+          items: { type: "string" },
+          minItems: 2,
+          description:
+            "Ordered array of at least 2 0x-prefixed ERC-20 token addresses representing the swap route from input token (index 0) to output token (last index).",
+        },
+        amountIn: {
+          type: "string",
+          description:
+            "Human-readable gross input token amount as a decimal string (e.g. '100' or '0.05').",
+        },
+        minAmountOut: {
+          type: "string",
+          description:
+            "Minimum acceptable human-readable output token amount for slippage protection; transaction reverts if output is lower.",
+        },
+        decimalsIn: {
+          type: "number",
+          minimum: 0,
+          maximum: 18,
+          default: 6,
+          description:
+            "Decimal precision of the input token (path[0]). Defaults to 6.",
+        },
+        decimalsOut: {
+          type: "number",
+          minimum: 0,
+          maximum: 18,
+          default: 18,
+          description:
+            "Decimal precision of the output token (last entry of path). Defaults to 18.",
+        },
+        deadlineSecondsFromNow: {
+          type: "number",
+          minimum: 30,
+          maximum: 3600,
+          default: 300,
+          description:
+            "Transaction expiration window in seconds from current wall-clock time (e.g. 300 for 5 minutes). Defaults to 300.",
+        },
       },
       required: ["account", "router", "path", "amountIn", "minAmountOut"],
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_deposit_yield",
+    title: "Deposit Agent Liquidity into ERC-4626 Vault",
     description:
-      "Deposits idle agent liquidity into an ERC-4626 yield vault via AgentDeFiExecutor with automatic tiered protocol fee.",
+      "On-chain write operation (requires OPERATOR_PRIVATE_KEY or DEPLOYER_PRIVATE_KEY). Deposits idle ERC-20 liquidity from an Ink Mainnet ERC-7579 AgentFlow smart account into an ERC-4626 yield vault via AgentDeFiExecutor while automatically collecting the volume-tiered protocol fee and enforcing SpendingLimitHook rules.",
+    annotations: {
+      title: "Deposit Agent Liquidity into ERC-4626 Vault",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        account: { type: "string" },
-        vault: { type: "string" },
-        asset: { type: "string" },
-        amount: { type: "string" },
-        decimals: { type: "number" },
+        account: {
+          type: "string",
+          description:
+            "0x-prefixed EVM address of the ERC-7579 AgentFlow smart account supplying the deposit on Ink Mainnet.",
+        },
+        vault: {
+          type: "string",
+          description:
+            "0x-prefixed EVM contract address of the target ERC-4626 tokenized yield vault on Ink Mainnet.",
+        },
+        asset: {
+          type: "string",
+          description:
+            "0x-prefixed EVM address of the underlying ERC-20 asset accepted by the ERC-4626 vault.",
+        },
+        amount: {
+          type: "string",
+          description:
+            "Human-readable gross asset amount to deposit as a decimal string (e.g. '500' or '1000.25').",
+        },
+        decimals: {
+          type: "number",
+          minimum: 0,
+          maximum: 18,
+          default: 6,
+          description:
+            "Decimal precision of the underlying ERC-20 asset (e.g. 6 for USDC.e, 18 for WETH). Defaults to 6.",
+        },
       },
       required: ["account", "vault", "asset", "amount"],
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_bridge_superchain",
+    title: "Bridge SuperchainERC20 Across OP Stack",
     description:
-      "Bridges SuperchainERC20 (ERC-7802) liquidity from Ink L2 to another OP Stack Superchain network via SuperchainTokenBridge (0x4200...0028).",
+      "On-chain write operation (requires OPERATOR_PRIVATE_KEY or DEPLOYER_PRIVATE_KEY). Bridges SuperchainERC20 (ERC-7802) tokens from an Ink Mainnet ERC-7579 AgentFlow smart account to another OP Stack Superchain network via the canonical SuperchainTokenBridge predeploy (0x4200000000000000000000000000000000000028).",
+    annotations: {
+      title: "Bridge SuperchainERC20 Across OP Stack",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        account: { type: "string" },
-        recipient: { type: "string" },
-        amount: { type: "string" },
-        destinationChainId: { type: "number" },
-        token: { type: "string" },
-        decimals: { type: "number" },
+        account: {
+          type: "string",
+          description:
+            "0x-prefixed EVM address of the source ERC-7579 AgentFlow smart account on Ink Mainnet.",
+        },
+        recipient: {
+          type: "string",
+          description:
+            "0x-prefixed EVM address that will receive the bridged tokens on the destination OP Stack chain.",
+        },
+        amount: {
+          type: "string",
+          description:
+            "Human-readable token amount to bridge as a decimal string (e.g. '250').",
+        },
+        destinationChainId: {
+          type: "number",
+          description:
+            "Numeric EVM chain ID of the target OP Stack Superchain network (e.g. 10 for OP Mainnet, 8453 for Base, 130 for Unichain).",
+        },
+        token: {
+          type: "string",
+          description:
+            "Optional 0x-prefixed SuperchainERC20 (ERC-7802) token address on Ink Mainnet. Defaults to Ink Mainnet USDC.e.",
+        },
+        decimals: {
+          type: "number",
+          minimum: 0,
+          maximum: 18,
+          default: 6,
+          description:
+            "Decimal precision of the bridged ERC-20 token. Defaults to 6.",
+        },
       },
       required: ["account", "recipient", "amount", "destinationChainId"],
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_get_ink_prices",
+    title: "Get Multi-Chain Live DEX Token Prices",
     description:
-      "Fetches live executable token prices in USD from real multi-DEX liquidity on Ink, Base, Arbitrum, or Optimism (defaults to 'ink').",
+      "Read-only market price feed sourced from real executable multi-DEX liquidity on Ink (57073), Base (8453), Arbitrum One (42161), or OP Mainnet (10). Returns live USD reference prices and DEX venue coverage for major tokens (ETH, WETH, USDC, USDT, kBTC/cbBTC/WBTC, AERO, ARB, OP) with zero API keys required.",
+    annotations: {
+      title: "Get Multi-Chain Live DEX Token Prices",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        chain: { type: "string", enum: ["ink", "base", "arbitrum", "optimism"], description: "Target chain (default: 'ink')" },
+        chain: {
+          type: "string",
+          enum: ["ink", "base", "arbitrum", "optimism"],
+          default: "ink",
+          description:
+            "Target EVM L2 network to query live DEX prices from: 'ink' (57073), 'base' (8453), 'arbitrum' (42161), or 'optimism' (10). Defaults to 'ink'.",
+        },
       },
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_quote_dex_swap",
+    title: "Quote Multi-Chain DEX Swap Route",
     description:
-      "Fetches a live multi-DEX aggregated swap quote across Ink (57073), Base (8453), Arbitrum (42161), or Optimism (10) with 1-click Native ETH & ERC-20 support, DEX routes, tiered AgentFlow protocol fee (0.08% -> 0.02%), and savings vs MetaMask.",
+      "Read-only multi-DEX swap aggregator quote across Ink (57073), Base (8453), Arbitrum One (42161), and OP Mainnet (10). Supports 1-click Native ETH and any ERC-20 symbol or 0x address, returning expected output amount, USD values, split DEX venues (Uniswap V4/V3, Aerodrome/Velodrome Slipstream, Curve, InkySwap), tiered AgentFlow fee (0.08% to 0.02%), and fee savings compared to MetaMask (0.875%).",
+    annotations: {
+      title: "Quote Multi-Chain DEX Swap Route",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        chain: { type: "string", enum: ["ink", "base", "arbitrum", "optimism"], description: "Target chain (default: 'ink')" },
-        tokenIn: { type: "string", description: "Input token symbol (ETH, USDC, USDT, WETH, kBTC, cbBTC, WBTC, AERO, ARB, OP) or 0x address" },
-        tokenOut: { type: "string", description: "Output token symbol or 0x ERC-20 address" },
-        amountIn: { type: "string", description: "Human-readable input amount (e.g. '100' or '0.25')" },
-        account: { type: "string", description: "Optional 0x wallet/agent address for volume fee tier" },
+        chain: {
+          type: "string",
+          enum: ["ink", "base", "arbitrum", "optimism"],
+          default: "ink",
+          description:
+            "Target EVM L2 network for the swap route: 'ink' (57073), 'base' (8453), 'arbitrum' (42161), or 'optimism' (10). Defaults to 'ink'.",
+        },
+        tokenIn: {
+          type: "string",
+          description:
+            "Input token symbol (e.g. 'ETH', 'USDC', 'USDT', 'WETH', 'kBTC', 'cbBTC', 'WBTC', 'AERO', 'ARB', 'OP') or any 0x-prefixed ERC-20 contract address on the selected chain.",
+        },
+        tokenOut: {
+          type: "string",
+          description:
+            "Output token symbol (e.g. 'USDC', 'ETH', 'WETH', 'WBTC') or any 0x-prefixed ERC-20 contract address on the selected chain.",
+        },
+        amountIn: {
+          type: "string",
+          description:
+            "Human-readable gross input amount as a decimal string (e.g. '100' for 100 USDC or '0.25' for 0.25 ETH).",
+        },
+        account: {
+          type: "string",
+          description:
+            "Optional 0x-prefixed wallet or agent address used to look up volume-based fee tier discounts on Ink Mainnet (defaults to base 0.08% tier if omitted).",
+        },
       },
       required: ["tokenIn", "tokenOut", "amountIn"],
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_smart_swap",
+    title: "Build or Execute Multi-Chain Smart Swap",
     description:
-      "Builds (dryRun=true default) or executes (dryRun=false) a live 1-click Native ETH or ERC-20 multi-DEX swap on Ink, Base, Arbitrum, or Optimism via audited KyberSwap MetaAggregationRouterV2 with automatic AgentFlow tiered fee routing.",
+      "Builds ready-to-sign swap transaction calldata (dryRun=true, safe default, no private key needed) or broadcasts a live swap on-chain (dryRun=false, requires OPERATOR_PRIVATE_KEY or DEPLOYER_PRIVATE_KEY) across Ink (57073), Base (8453), Arbitrum One (42161), and OP Mainnet (10). Routes Native ETH or ERC-20 tokens via audited KyberSwap MetaAggregationRouterV2 with slippage protection and 0.08% to 0.02% volume-tiered fees.",
+    annotations: {
+      title: "Build or Execute Multi-Chain Smart Swap",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        chain: { type: "string", enum: ["ink", "base", "arbitrum", "optimism"], description: "Target chain (default: 'ink')" },
-        tokenIn: { type: "string", description: "Input symbol or 0x address" },
-        tokenOut: { type: "string", description: "Output symbol or 0x address" },
-        amountIn: { type: "string", description: "Human-readable gross input amount" },
-        sender: { type: "string", description: "Optional 0x sender address (defaults to configured signer)" },
-        recipient: { type: "string", description: "Optional 0x recipient address (defaults to sender)" },
-        slippageBps: { type: "number", description: "Slippage tolerance in bps (default 50 = 0.50%, max 500)" },
-        dryRun: { type: "boolean", description: "If true (default), builds & returns tx payload without broadcasting" },
+        chain: {
+          type: "string",
+          enum: ["ink", "base", "arbitrum", "optimism"],
+          default: "ink",
+          description:
+            "Target EVM L2 network: 'ink' (57073), 'base' (8453), 'arbitrum' (42161), or 'optimism' (10). Defaults to 'ink'.",
+        },
+        tokenIn: {
+          type: "string",
+          description:
+            "Input token symbol (e.g. 'ETH', 'USDC', 'USDT', 'WETH', 'cbBTC', 'WBTC', 'AERO', 'ARB', 'OP') or 0x-prefixed ERC-20 address.",
+        },
+        tokenOut: {
+          type: "string",
+          description:
+            "Output token symbol or 0x-prefixed ERC-20 address to receive.",
+        },
+        amountIn: {
+          type: "string",
+          description:
+            "Human-readable gross input token amount as a decimal string (e.g. '100' or '0.1').",
+        },
+        sender: {
+          type: "string",
+          description:
+            "Optional 0x-prefixed wallet address that will sign and submit the swap transaction. Defaults to the configured signer address (or a dry-run placeholder when dryRun=true).",
+        },
+        recipient: {
+          type: "string",
+          description:
+            "Optional 0x-prefixed wallet address that will receive the output tokens. Defaults to sender.",
+        },
+        slippageBps: {
+          type: "number",
+          minimum: 1,
+          maximum: 500,
+          default: 50,
+          description:
+            "Maximum acceptable price slippage in basis points (1 bps = 0.01%; e.g. 50 = 0.50%). Allowed range: 1 to 500. Defaults to 50.",
+        },
+        dryRun: {
+          type: "boolean",
+          default: true,
+          description:
+            "When true (default), builds and returns unsigned router target, ETH value, ERC-20 approval target, and encoded calldata without broadcasting. Set false only to sign and broadcast on-chain.",
+        },
       },
       required: ["tokenIn", "tokenOut", "amountIn"],
+      additionalProperties: false,
     },
   },
   {
     name: "agentflow_distribute_revenue",
+    title: "Sweep and Distribute Protocol Revenue",
     description:
-      "Sweeps uncollected fees from LiquidityGasExecutor and InkPaymasterAdapter into AgentFlowRevenueVault and executes the configured on-chain split distribution.",
+      "On-chain write operation (requires OPERATOR_PRIVATE_KEY or DEPLOYER_PRIVATE_KEY). Sweeps any uncollected ERC-20 protocol fees from LiquidityGasExecutor and InkPaymasterAdapter into AgentFlowRevenueVault on Ink Mainnet and triggers the configured on-chain split distribution to protocol recipients.",
+    annotations: {
+      title: "Sweep and Distribute Protocol Revenue",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
       properties: {
-        token: { type: "string" },
+        token: {
+          type: "string",
+          description:
+            "Optional 0x-prefixed ERC-20 fee token contract address on Ink Mainnet to sweep and distribute. Defaults to Ink Mainnet USDC.e.",
+        },
       },
+      additionalProperties: false,
     },
   },
 ];
