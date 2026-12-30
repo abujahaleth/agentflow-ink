@@ -613,7 +613,7 @@ const TOOLS = [
     name: "agentflow_get_ink_prices",
     title: "Get Multi-Chain Live DEX Token Prices",
     description:
-      "Read-only market price feed sourced from real executable multi-DEX liquidity on Ink (57073), Base (8453), Arbitrum One (42161), or OP Mainnet (10). Returns live USD reference prices and DEX venue coverage for major tokens (ETH, WETH, USDC, USDT, kBTC/cbBTC/WBTC, AERO, ARB, OP) with zero API keys required.",
+      "Fetches a live USD spot price snapshot for major tokens (ETH, USDC, USDT/USDT0, kBTC/cbBTC/WBTC, AERO/ARB/OP) sampled directly from executable multi-DEX liquidity (not delayed oracles) with no API key required. Returns a JSON object with chain metadata, timestamp, and a symbol-keyed 'prices' map of { priceUsdc, source } entries. Use this for quick reference prices or portfolio valuation; do not use it for trade-size quotes with price impact or protocol fees (use agentflow_quote_dex_swap instead, or agentflow_smart_swap to build or execute a swap).",
     annotations: {
       title: "Get Multi-Chain Live DEX Token Prices",
       readOnlyHint: true,
