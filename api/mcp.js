@@ -854,7 +854,19 @@ module.exports = async (req, res) => {
         result: {
           protocolVersion: params.protocolVersion || "2025-03-26",
           capabilities: { tools: {} },
-          serverInfo: { name: "agentflow-ink-mcp", version: "1.3.0" },
+          serverInfo: {
+            name: "agentflow-ink-mcp",
+            title: "AgentFlow",
+            version: "1.3.1",
+            websiteUrl: "https://agentflow-ink.vercel.app",
+            icons: [
+              {
+                src: "https://agentflow-ink.vercel.app/agentflow-logo-400.png",
+                mimeType: "image/png",
+                sizes: ["400x400"],
+              },
+            ],
+          },
         },
       });
     }
