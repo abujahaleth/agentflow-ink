@@ -7,6 +7,7 @@
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-v1.3.1%20Live-10b981)](https://registry.modelcontextprotocol.io/v0/servers?search=agentflow-ink)
 [![Glama MCP Server](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink/badges/score.svg)](https://glama.ai/mcp/servers/abujahaleth/agentflow-ink)
 [![Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.abujahaleth/agentflow-ink/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.abujahaleth/agentflow-ink)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/abujahaleth/agentflow-ink)
 [![Grok Build Directory](https://img.shields.io/badge/Grok%20Build-Published-7c3aed)](https://grok-build.directory/plugins/agentflow-1)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
